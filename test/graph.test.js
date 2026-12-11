@@ -67,5 +67,15 @@ describe('Weft story graph exporter', () => {
     assert.ok(html.startsWith('<!doctype html>'));
     assert.ok(html.includes('ChoiceGraph'));
     assert.ok(html.includes('const AST = '));
+    assert.ok(html.includes("font-family: 'Public Sans'"));
+    assert.ok(html.includes("font-family: 'JetBrains Mono'"));
+    assert.ok(html.includes('data:font/woff2;base64,'));
+    assert.ok(html.includes('data-theme="light"'));
+    assert.ok(html.includes('[data-theme="dark"]'));
+    assert.ok(html.includes('https://github.com/m4tiasnt/weft'));
+    assert.ok(html.includes('https://m4tiasnt.github.io/weft/'));
+
+    const darkEsHtml = exportToHtml(ast, { theme: 'dark', lang: 'es' });
+    assert.ok(darkEsHtml.includes('<html lang="es" data-theme="dark">'));
   });
 });

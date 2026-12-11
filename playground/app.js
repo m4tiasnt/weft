@@ -1894,14 +1894,8 @@ function scrollStageToBottom(smooth = false) {
   scrollRaf = requestAnimationFrame(() => {
     scrollRaf = null;
     if (currentCliTurn && terminalOutput.children.length > 1) {
-      const stageH = terminalOutput.clientHeight;
-      const turnTop = currentCliTurn.offsetTop;
-      const turnH = currentCliTurn.offsetHeight;
-      // Keep the latest turn's start visible near the top when it fits; otherwise scroll to bottom
-      const targetTop =
-        turnH + 64 < stageH
-          ? Math.max(0, turnTop - 28)
-          : Math.max(0, turnTop + turnH - stageH + 48);
+      const padTop = parseFloat(getComputedStyle(terminalOutput).paddingTop) || 0;
+      const targetTop = Math.max(0, currentCliTurn.offsetTop - padTop);
       terminalOutput.scrollTo({
         top: targetTop,
         behavior: smooth ? 'smooth' : 'auto',
@@ -1928,7 +1922,7 @@ function startCliTurn() {
 }
 
 function appendCliLine(text, kind = '') {
-  const host = kind === 'is-system' ? terminalOutput : currentCliTurn || startCliTurn();
+  const host = currentCliTurn || (kind === 'is-system' ? terminalOutput : startCliTurn());
   const div = document.createElement('div');
   if (!kind && text === '') {
     // Avoid double blank lines right after a scene tag
@@ -2204,7 +2198,8 @@ stopBtn.addEventListener('click', () => stopCurrentRun(true));
 exportHtmlBtn.addEventListener('click', () => {
   if (!currentAst) return;
   try {
-    const html = exportToHtml(currentAst);
+    const activeTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    const html = exportToHtml(currentAst, { theme: activeTheme, lang: getLang() });
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
