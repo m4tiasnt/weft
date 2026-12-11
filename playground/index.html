@@ -19,6 +19,7 @@
   </head>
   <body>
     <header class="topbar">
+      <h1 class="sr-only">Weft Playground — Branching Narrative DSL</h1>
       <div class="topbar-left">
         <div class="brand">
           <svg class="brand-lockup" viewBox="0 0 660 256" width="98" height="38" role="img" aria-label="Weft">
@@ -126,7 +127,7 @@
               </svg>
             </button>
             <div id="examplesMenu" class="popover-menu popover-menu-examples hidden" role="menu" aria-labelledby="examplesMenuBtn">
-              <div class="popover-menu-heading" data-i18n="examplesGroupStories">Showcase Stories</div>
+              <div class="popover-menu-heading" data-i18n="examplesGroupStories">Featured Stories</div>
               <button type="button" class="popover-menu-item example-menu-item" role="menuitem" data-example="bakery">
                 <span class="example-menu-text">
                   <span class="example-menu-title" data-i18n="exBakeryTitle">The Midnight Bakery</span>
@@ -148,6 +149,19 @@
                 </span>
                 <svg class="example-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
               </button>
+
+              <div class="popover-menu-sep" role="separator"></div>
+              <div class="popover-menu-heading" data-i18n="examplesGroupDiag">Compiler Diagnostics</div>
+              <button type="button" class="popover-menu-item example-menu-item" role="menuitem" data-example="broken">
+                <span class="example-menu-text">
+                  <span class="example-menu-title" data-i18n="exBrokenTitle">Semantic Diagnostics</span>
+                  <span class="example-menu-desc" data-i18n="exBrokenDesc">Intentional E003 · W001–W003</span>
+                </span>
+                <svg class="example-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+              </button>
+
+              <div class="popover-menu-sep" role="separator"></div>
+              <div class="popover-menu-heading" data-i18n="examplesGroupMore">More Stories</div>
               <button type="button" class="popover-menu-item example-menu-item" role="menuitem" data-example="noir">
                 <span class="example-menu-text">
                   <span class="example-menu-title" data-i18n="exNoirTitle">Rain on Elm Pier</span>
@@ -173,16 +187,6 @@
                 <span class="example-menu-text">
                   <span class="example-menu-title" data-i18n="exLoopTitle">The 11:55 Express</span>
                   <span class="example-menu-desc" data-i18n="exLoopDesc">Multi-loop state</span>
-                </span>
-                <svg class="example-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
-              </button>
-
-              <div class="popover-menu-sep" role="separator"></div>
-              <div class="popover-menu-heading" data-i18n="examplesGroupDiag">Compiler Diagnostics</div>
-              <button type="button" class="popover-menu-item example-menu-item" role="menuitem" data-example="broken">
-                <span class="example-menu-text">
-                  <span class="example-menu-title" data-i18n="exBrokenTitle">Semantic Diagnostics</span>
-                  <span class="example-menu-desc" data-i18n="exBrokenDesc">Intentional E003 · W001–W003</span>
                 </span>
                 <svg class="example-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
               </button>
@@ -227,7 +231,7 @@
           <span id="statusText">0 errors · 0 warnings</span>
         </button>
 
-        <button id="exportHtmlBtn" type="button" class="btn btn-secondary" data-tooltip="Export standalone playable HTML game" data-i18n-tooltip="exportHtmlTitle">
+        <button id="exportHtmlBtn" type="button" class="btn btn-secondary" aria-label="Export standalone playable HTML game" data-i18n-aria="exportHtmlTitle" data-tooltip="Export standalone playable HTML game" data-i18n-tooltip="exportHtmlTitle">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
             <polyline points="7 10 12 15 17 10" />
@@ -279,7 +283,24 @@
       </div>
     </header>
 
-    <main id="workspace" class="workspace">
+    <div id="mobilePaneSwitcher" class="mobile-pane-switcher" role="tablist" aria-label="Workspace view">
+      <button type="button" class="mobile-pane-btn active" data-mobile-pane="editor" role="tab" aria-selected="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="16 18 22 12 16 6" />
+          <polyline points="8 6 2 12 8 18" />
+        </svg>
+        <span data-i18n="mobileTabCode">Code</span>
+        <span id="mobileDiagBadge" class="mobile-pane-badge hidden">0</span>
+      </button>
+      <button type="button" class="mobile-pane-btn" data-mobile-pane="output" role="tab" aria-selected="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="6 3 20 12 6 21 6 3" />
+        </svg>
+        <span data-i18n="mobileTabOutput">Output</span>
+      </button>
+    </div>
+
+    <main id="workspace" class="workspace" data-mobile-view="editor">
       <!-- Left Pane: Source Editor + Diagnostics -->
       <section class="pane pane-editor" aria-label="Weft Source Editor">
         <div class="pane-header">
@@ -290,6 +311,19 @@
           <div class="pane-header-right">
             <span id="statsLabel" class="telemetry-meta"></span>
             <div class="editor-tools-group" role="group" aria-label="Editor tools">
+              <button
+                id="editorResetBtn"
+                type="button"
+                class="btn btn-xs btn-editor-tool btn-editor-reset hidden"
+                data-tooltip="Restore original example code"
+                data-i18n-tooltip="resetShortTitle"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="1 4 1 10 7 10" />
+                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+                </svg>
+                <span data-i18n="resetShortBtn">Reset</span>
+              </button>
               <button
                 id="findCodeBtn"
                 type="button"
@@ -337,6 +371,7 @@
         <div class="editor-shell">
           <div id="lineNumbers" class="line-numbers" aria-hidden="true"></div>
           <div class="editor-viewport">
+            <div id="diagLineHighlights" class="diag-line-highlights" aria-hidden="true"></div>
             <div id="activeLineHighlight" class="active-line-highlight" aria-hidden="true"></div>
             <pre id="codeHighlight" class="code-highlight" aria-hidden="true"><code id="codeHighlightInner"></code></pre>
             <textarea
@@ -352,7 +387,12 @@
 
         <div id="diagnosticsDrawer" class="diagnostics-drawer">
           <div class="diagnostics-bar">
-            <span id="diagSummary" class="diag-summary" data-i18n="diagReady">Static analysis ready</span>
+            <button id="diagToggleBtn" type="button" class="diag-toggle-btn" aria-expanded="true" aria-controls="diagnosticsPanel" aria-label="Toggle diagnostics list" data-i18n-aria="diagToggleAria">
+              <svg class="diag-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+              <span id="diagSummary" class="diag-summary" data-i18n="diagReady">Static analysis ready</span>
+            </button>
             <span id="cursorPos" class="telemetry-meta">Ln 1, Col 1</span>
           </div>
           <div id="diagnosticsPanel" class="diagnostics-list" role="region" aria-label="Compiler diagnostics"></div>
@@ -424,26 +464,29 @@
         <!-- Tab 1: Play -->
         <div id="tab-play" class="tab-panel active" role="tabpanel">
           <div class="runner-toolbar">
-            <div class="runner-actions">
-              <button id="runBtn" type="button" class="btn btn-primary" title="Run story (Ctrl+Enter)" data-i18n-title="runStoryTitle">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <polygon points="5 3 19 12 5 21 5 3" />
-                </svg>
-                <span id="runBtnLabel">Run Story</span>
-              </button>
-              <button id="stopBtn" type="button" class="btn btn-secondary hidden" title="Stop current run" data-i18n-title="stopBtnTitle">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <rect x="4" y="4" width="16" height="16" rx="2" />
-                </svg>
-                <span data-i18n="stopBtn">Stop</span>
-              </button>
-            </div>
+            <div class="runner-toolbar-top">
+              <div class="runner-actions">
+                <button id="runBtn" type="button" class="btn btn-primary" data-tooltip="Run story (Ctrl+Enter)" data-i18n-tooltip="runStoryTitle">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <polygon points="5 3 19 12 5 21 5 3" />
+                  </svg>
+                  <span id="runBtnLabel">Run Story</span>
+                </button>
+                <button id="stopBtn" type="button" class="btn btn-secondary btn-stop hidden" data-tooltip="Stop current run" data-i18n-tooltip="stopBtnTitle">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <rect x="4" y="4" width="16" height="16" rx="2" />
+                  </svg>
+                  <span data-i18n="stopBtn">Stop</span>
+                </button>
+              </div>
 
-            <div class="runtime-state">
               <div class="scene-pill">
                 <span class="scene-label" data-i18n="sceneLabel">Scene</span>
                 <strong id="activeScene" class="scene-value">—</strong>
               </div>
+            </div>
+
+            <div class="runtime-vars-strip">
               <div id="varsBar" class="vars-bar" aria-label="Live story variables">
                 <span class="muted" data-i18n="noVars">No variables</span>
               </div>
@@ -479,18 +522,17 @@
               <span id="graphPinBar" class="graph-pin-bar hidden">
                 <span id="graphPinLabel" class="graph-pin-label">Pinned: —</span>
                 <button id="graphPinJumpBtn" type="button" class="btn btn-xs" data-i18n="graphPinJump">Jump to source</button>
-                <button id="graphPinClearBtn" type="button" class="btn btn-xs" aria-label="Unpin scene">×</button>
+                <button id="graphPinClearBtn" type="button" class="btn btn-xs" aria-label="Unpin scene" data-i18n-aria="graphUnpinAria">×</button>
               </span>
-              <span id="graphHint" class="muted" data-i18n="graphHint">Click any scene to inspect · Double-click for source · Drag to pan</span>
             </div>
             <div class="sub-toolbar-right">
               <div class="zoom-group" role="group" aria-label="Graph layout direction">
-                <button id="graphDirBtn" type="button" class="btn btn-xs" title="Toggle vertical / horizontal layout" data-i18n-title="graphDirTitle">Vertical</button>
+                <button id="graphDirBtn" type="button" class="btn btn-xs" data-tooltip="Toggle vertical / horizontal layout" data-i18n-tooltip="graphDirTitle">Vertical</button>
               </div>
               <div class="zoom-group" role="group" aria-label="Graph zoom controls">
-                <button id="zoomOutBtn" type="button" class="btn btn-xs" aria-label="Zoom out">−</button>
+                <button id="zoomOutBtn" type="button" class="btn btn-xs" aria-label="Zoom out" data-i18n-aria="graphZoomOutAria">−</button>
                 <span id="zoomLabel" class="zoom-label">100%</span>
-                <button id="zoomInBtn" type="button" class="btn btn-xs" aria-label="Zoom in">+</button>
+                <button id="zoomInBtn" type="button" class="btn btn-xs" aria-label="Zoom in" data-i18n-aria="graphZoomInAria">+</button>
                 <button id="zoomResetBtn" type="button" class="btn btn-xs" data-i18n="graphFit">Fit</button>
               </div>
               <button id="toggleMermaidBtn" type="button" class="btn btn-xs" data-i18n="graphMermaid">Mermaid</button>
@@ -499,6 +541,7 @@
           </div>
           <div id="graphViewport" class="graph-viewport">
             <div id="graphContainer" class="graph-container"></div>
+            <div id="graphHint" class="graph-hint-overlay" data-i18n="graphHint">Click any scene to inspect · Double-click for source · Drag to pan</div>
             <div id="graphTooltip" class="graph-tooltip hidden" role="tooltip"></div>
           </div>
           <pre id="mermaidSource" class="mermaid-source hidden"></pre>

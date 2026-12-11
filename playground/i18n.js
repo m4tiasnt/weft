@@ -14,7 +14,8 @@ export const TRANSLATIONS = {
     fileMenuAria: 'File actions',
     examplesMenuBtn: 'Examples',
     examplesMenuAria: 'Load built-in example stories',
-    examplesGroupStories: 'Showcase Stories',
+    examplesGroupStories: 'Featured Stories',
+    examplesGroupMore: 'More Stories',
     examplesGroupDiag: 'Compiler Diagnostics',
     exBakeryTitle: 'The Midnight Bakery',
     exBakeryDesc: 'Choices & variables',
@@ -60,6 +61,12 @@ export const TRANSLATIONS = {
     formatBtnTitle: 'Format Weft code (Shift+Alt+F)',
     resetMenuBtn: 'Reset example',
     resetMenuBtnNamed: (file) => `Reset ${file}`,
+    resetShortBtn: 'Reset',
+    resetShortTitle: 'Restore original example code',
+    mobileTabCode: 'Code',
+    mobileTabOutput: 'Output',
+    diagProblemsCount: (n) => `Problems (${n})`,
+    diagToggleAria: 'Toggle diagnostics list',
     tabFocusMode: 'Tab moves focus',
     srTabFocusOn: 'Tab key now moves focus out of the editor',
     srTabFocusOff: 'Tab key now inserts indentation',
@@ -104,8 +111,8 @@ export const TRANSLATIONS = {
     inputPlaceholderChoice: (n) => `Click a choice or type 1–${n}…`,
     welcomeTitleReady: (name) => `Ready to play ${name}`,
     welcomeTitleError: 'Fix compiler errors to run',
-    welcomeBodyReady:
-      'Click <strong>Run Story</strong> above or press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to step through scenes, make choices, and watch live variables update in real time.',
+    welcomeBodyReady: (mod = 'Ctrl') =>
+      `Click <strong>Run Story</strong> above or press <kbd>${mod}</kbd>+<kbd>Enter</kbd> to step through scenes, make choices, and watch live variables update in real time.`,
     welcomeBodyError:
       'This script has syntax or semantic errors highlighted in the editor. Click any diagnostic below the editor to jump straight to the line.',
     yourStory: 'your story',
@@ -127,6 +134,8 @@ export const TRANSLATIONS = {
     graphBadgeEnd: 'END',
     graphBadgeScene: 'SCENE',
     graphRoutes: (n) => `${n} route${n === 1 ? '' : 's'}`,
+    graphSvgAria: (name) => `Story graph for ${name}`,
+    graphNodeAria: (id, badge, routes) => `${id} (${badge}, ${routes} route${routes === 1 ? '' : 's'}). Press Enter to inspect or Shift+Enter to jump to source.`,
     graphUnpinAria: 'Unpin scene',
     graphZoomOutAria: 'Zoom out',
     graphZoomInAria: 'Zoom in',
@@ -145,6 +154,8 @@ export const TRANSLATIONS = {
     astCollapse: 'Collapse',
     astCopyJson: 'Copy JSON',
     astFixErrors: 'Fix syntax errors to inspect the parsed AST.',
+    astItemsCount: (n) => `[${n} item${n === 1 ? '' : 's'}]`,
+    astJumpLineTitle: 'Jump to source line',
 
     // Tokens tab
     tokensHint:
@@ -280,7 +291,8 @@ export const TRANSLATIONS = {
     fileMenuAria: 'Acciones de archivo',
     examplesMenuBtn: 'Ejemplos',
     examplesMenuAria: 'Cargar historias de ejemplo',
-    examplesGroupStories: 'Historias de Muestra',
+    examplesGroupStories: 'Historias Destacadas',
+    examplesGroupMore: 'Más Historias',
     examplesGroupDiag: 'Diagnósticos del Compilador',
     exBakeryTitle: 'La Panadería de Medianoche',
     exBakeryDesc: 'Opciones y variables',
@@ -326,6 +338,12 @@ export const TRANSLATIONS = {
     formatBtnTitle: 'Formatear código Weft (Shift+Alt+F)',
     resetMenuBtn: 'Restaurar ejemplo',
     resetMenuBtnNamed: (file) => `Restaurar ${file}`,
+    resetShortBtn: 'Restaurar',
+    resetShortTitle: 'Restaurar código original del ejemplo',
+    mobileTabCode: 'Código',
+    mobileTabOutput: 'Salida',
+    diagProblemsCount: (n) => `Problemas (${n})`,
+    diagToggleAria: 'Mostrar u ocultar lista de diagnósticos',
     tabFocusMode: 'Tab mueve el foco',
     srTabFocusOn: 'La tecla Tab ahora mueve el foco fuera del editor',
     srTabFocusOff: 'La tecla Tab ahora inserta sangría',
@@ -370,8 +388,8 @@ export const TRANSLATIONS = {
     inputPlaceholderChoice: (n) => `Elige una opción o escribe 1–${n}…`,
     welcomeTitleReady: (name) => `Listo para jugar ${name}`,
     welcomeTitleError: 'Corrige los errores del compilador para ejecutar',
-    welcomeBodyReady:
-      'Haz clic en <strong>Ejecutar</strong> arriba o presiona <kbd>Ctrl</kbd>+<kbd>Enter</kbd> para recorrer escenas, tomar decisiones y ver cómo cambian las variables en tiempo real.',
+    welcomeBodyReady: (mod = 'Ctrl') =>
+      `Haz clic en <strong>Ejecutar</strong> arriba o presiona <kbd>${mod}</kbd>+<kbd>Enter</kbd> para recorrer escenas, tomar decisiones y ver cómo cambian las variables en tiempo real.`,
     welcomeBodyError:
       'Este script tiene errores de sintaxis o semántica marcados en el editor. Haz clic en cualquier diagnóstico debajo del editor para ir directo a la línea.',
     yourStory: 'tu historia',
@@ -393,6 +411,8 @@ export const TRANSLATIONS = {
     graphBadgeEnd: 'FIN',
     graphBadgeScene: 'ESCENA',
     graphRoutes: (n) => `${n} ruta${n === 1 ? '' : 's'}`,
+    graphSvgAria: (name) => `Grafo de historia para ${name}`,
+    graphNodeAria: (id, badge, routes) => `${id} (${badge}, ${routes} ruta${routes === 1 ? '' : 's'}). Pulsa Enter para inspeccionar o Shift+Enter para ir al código.`,
     graphUnpinAria: 'Desfijar escena',
     graphZoomOutAria: 'Alejar',
     graphZoomInAria: 'Acercar',
@@ -411,6 +431,8 @@ export const TRANSLATIONS = {
     astCollapse: 'Colapsar',
     astCopyJson: 'Copiar JSON',
     astFixErrors: 'Corrige los errores de sintaxis para inspeccionar el AST.',
+    astItemsCount: (n) => `[${n} elemento${n === 1 ? '' : 's'}]`,
+    astJumpLineTitle: 'Ir a la línea de código',
 
     // Tokens tab
     tokensHint:

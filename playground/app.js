@@ -123,6 +123,12 @@ const editor = document.getElementById('codeEditor');
 const diagSummary = document.getElementById('diagSummary');
 const cursorPos = document.getElementById('cursorPos');
 const diagnosticsPanel = document.getElementById('diagnosticsPanel');
+const diagnosticsDrawer = document.getElementById('diagnosticsDrawer');
+const diagToggleBtn = document.getElementById('diagToggleBtn');
+const diagLineHighlights = document.getElementById('diagLineHighlights');
+const editorResetBtn = document.getElementById('editorResetBtn');
+const mobilePaneSwitcher = document.getElementById('mobilePaneSwitcher');
+const mobileDiagBadge = document.getElementById('mobileDiagBadge');
 
 const runBtn = document.getElementById('runBtn');
 const runBtnLabel = document.getElementById('runBtnLabel');
@@ -324,7 +330,7 @@ function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   if (themeMeta) {
-    themeMeta.setAttribute('content', theme === 'dark' ? '#151413' : '#FAF8F5');
+    themeMeta.setAttribute('content', theme === 'dark' ? '#121315' : '#FAF8F5');
   }
   themeToggle.setAttribute(
     'aria-label',
@@ -581,6 +587,7 @@ function renderGutter() {
   }
   const { line: activeLine } = getCursorLineCol();
   const html = [];
+  const bandHtml = [];
   for (let i = 1; i <= count; i++) {
     const sev = lineSeverity.get(i);
     const cls = [
@@ -591,18 +598,58 @@ function renderGutter() {
       .filter(Boolean)
       .join(' ');
     html.push(`<span class="${cls}">${i}</span>`);
+    if (sev === 'error' || sev === 'warning') {
+      const top = 14 + (i - 1) * EDITOR_LINE_HEIGHT - editor.scrollTop;
+      bandHtml.push(
+        `<div class="diag-line-band is-${sev}" data-line="${i}" style="top:${top}px"></div>`
+      );
+    }
   }
   lineNumbers.innerHTML = html.join('');
+  if (diagLineHighlights) {
+    diagLineHighlights.innerHTML = bandHtml.join('');
+  }
 }
 
 function syncEditorScroll() {
   codeHighlight.scrollTop = editor.scrollTop;
   codeHighlight.scrollLeft = editor.scrollLeft;
   lineNumbers.scrollTop = editor.scrollTop;
+  if (diagLineHighlights) {
+    diagLineHighlights.querySelectorAll('.diag-line-band').forEach((band) => {
+      const lineNum = Number(band.dataset.line);
+      band.style.top = `${14 + (lineNum - 1) * EDITOR_LINE_HEIGHT - editor.scrollTop}px`;
+    });
+  }
   updateActiveLineUI(false);
 }
 
+function setMobilePane(paneName) {
+  workspace.dataset.mobileView = paneName;
+  if (mobilePaneSwitcher) {
+    mobilePaneSwitcher.querySelectorAll('.mobile-pane-btn').forEach((btn) => {
+      const active = btn.dataset.mobilePane === paneName;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+  }
+  if (paneName === 'output' && document.getElementById('tab-graph')?.classList.contains('active') && currentGraph) {
+    requestAnimationFrame(() => fitGraphToViewport());
+  }
+}
+
+if (mobilePaneSwitcher) {
+  mobilePaneSwitcher.addEventListener('click', (e) => {
+    const btn = e.target.closest('.mobile-pane-btn');
+    if (!btn) return;
+    setMobilePane(btn.dataset.mobilePane);
+  });
+}
+
 function jumpToLocation(line, col = 1) {
+  if (window.matchMedia('(max-width: 960px)').matches) {
+    setMobilePane('editor');
+  }
   const lines = editor.value.split('\n');
   const clampedLine = Math.max(1, Math.min(lines.length, line));
   let offset = 0;
@@ -969,14 +1016,33 @@ function renderDiagnostics(list) {
 
   const errors = list.filter((d) => d.severity === 'error').length;
   const warnings = list.filter((d) => d.severity === 'warning').length;
+  const total = list.length;
+
+  diagnosticsDrawer.classList.toggle('is-empty', total === 0);
+  if (total === 0) {
+    diagnosticsDrawer.classList.remove('is-collapsed');
+    diagToggleBtn.setAttribute('aria-expanded', 'false');
+  } else {
+    diagToggleBtn.setAttribute('aria-expanded', String(!diagnosticsDrawer.classList.contains('is-collapsed')));
+  }
+
+  if (mobileDiagBadge) {
+    if (total > 0) {
+      mobileDiagBadge.textContent = String(total);
+      mobileDiagBadge.classList.remove('hidden');
+      mobileDiagBadge.classList.toggle('is-warn', errors === 0 && warnings > 0);
+    } else {
+      mobileDiagBadge.classList.add('hidden');
+    }
+  }
 
   diagSummary.className = 'diag-summary';
   if (errors > 0) {
     diagSummary.classList.add('has-err');
-    diagSummary.textContent = t('diagSummaryErrors', errors, warnings);
+    diagSummary.textContent = t('diagProblemsCount', total);
   } else if (warnings > 0) {
     diagSummary.classList.add('has-warn');
-    diagSummary.textContent = t('diagSummaryWarnings', warnings);
+    diagSummary.textContent = t('diagProblemsCount', total);
   } else {
     diagSummary.textContent = t('diagSummaryPassed');
   }
@@ -998,8 +1064,16 @@ function renderDiagnostics(list) {
   }
 }
 
+diagToggleBtn.addEventListener('click', () => {
+  if (currentDiagnostics.length === 0) return;
+  const collapsed = diagnosticsDrawer.classList.toggle('is-collapsed');
+  diagToggleBtn.setAttribute('aria-expanded', String(!collapsed));
+});
+
 statusBadge.addEventListener('click', () => {
   if (currentDiagnostics.length > 0) {
+    diagnosticsDrawer.classList.remove('is-collapsed');
+    diagToggleBtn.setAttribute('aria-expanded', 'true');
     const first = currentDiagnostics[0];
     jumpToLocation(first.line, first.column + 1);
   } else {
@@ -1147,10 +1221,11 @@ function buildAstDom(value, key, depth, query) {
     summary.appendChild(keySpan);
   }
 
+  let locBtn = null;
   if (isArray) {
     const preview = document.createElement('span');
     preview.className = 'ast-preview';
-    preview.textContent = `[${value.length} item${value.length === 1 ? '' : 's'}]`;
+    preview.textContent = t('astItemsCount', value.length);
     summary.appendChild(preview);
   } else {
     if (value.type) {
@@ -1173,17 +1248,18 @@ function buildAstDom(value, key, depth, query) {
       summary.appendChild(preview);
     }
     if (value.loc && typeof value.loc.line === 'number') {
-      const locBtn = document.createElement('button');
+      summary.classList.add('has-loc');
+      locBtn = document.createElement('button');
       locBtn.type = 'button';
       locBtn.className = 'ast-loc-btn';
       locBtn.textContent = t('locShort', value.loc.line, value.loc.column);
-      locBtn.title = 'Jump to source line';
+      locBtn.title = t('astJumpLineTitle');
+      locBtn.setAttribute('aria-label', `${t('astJumpLineTitle')} (${t('locShort', value.loc.line, value.loc.column)})`);
       locBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
         jumpToLocation(value.loc.line, (value.loc.column || 0) + 1);
       });
-      summary.appendChild(locBtn);
     }
   }
 
@@ -1200,6 +1276,13 @@ function buildAstDom(value, key, depth, query) {
     }
   }
 
+  if (locBtn) {
+    const wrap = document.createElement('div');
+    wrap.className = 'ast-node-wrap';
+    wrap.appendChild(details);
+    wrap.appendChild(locBtn);
+    return wrap;
+  }
   return details;
 }
 
@@ -1313,10 +1396,10 @@ function layoutStoryGraph(graph, dir = 'TD') {
 
   const nodeW = 158;
   const nodeH = 58;
-  const pad = 76;
+  const pad = 48;
   const isTD = dir === 'TD';
-  const gapCross = isTD ? 40 : 38;
-  const gapMain = isTD ? 104 : 116;
+  const gapCross = isTD ? 36 : 34;
+  const gapMain = isTD ? 74 : 96;
 
   const positions = new Map();
   let maxCrossSpan = 0;
@@ -1419,10 +1502,13 @@ function fitGraphToViewport() {
   const rect = graphViewport.getBoundingClientRect();
   if (rect.width < 20 || rect.height < 20) return;
   const scaleX = (rect.width - 36) / Math.max(graphBounds.width, 1);
-  const scaleY = (rect.height - 36) / Math.max(graphBounds.height, 1);
-  graphZoom = Math.max(0.35, Math.min(1.15, Math.min(scaleX, scaleY)));
-  graphPanX = (rect.width - graphBounds.width * graphZoom) / 2;
-  graphPanY = (rect.height - graphBounds.height * graphZoom) / 2;
+  const scaleY = (rect.height - 44) / Math.max(graphBounds.height, 1);
+  const fitScale = Math.min(scaleX, scaleY);
+  graphZoom = Math.max(0.72, Math.min(1.15, fitScale));
+  const scaledW = graphBounds.width * graphZoom;
+  const scaledH = graphBounds.height * graphZoom;
+  graphPanX = (rect.width - scaledW) / 2;
+  graphPanY = scaledH > rect.height - 32 ? 16 : (rect.height - scaledH) / 2;
   applyGraphTransform();
 }
 
@@ -1532,7 +1618,7 @@ function renderStoryGraph(ast) {
   graphBounds = { width, height };
   const isTD = graphDirection === 'TD';
 
-  const svg = svgEl('svg', { class: 'graph-svg', role: 'img', 'aria-label': `Story graph for ${ast.name}` });
+  const svg = svgEl('svg', { class: 'graph-svg', role: 'img', 'aria-label': t('graphSvgAria', ast.name) });
 
   // Arrowhead markers
   const defs = svgEl('defs');
@@ -1799,6 +1885,10 @@ function renderStoryGraph(ast) {
       g.appendChild(routeCount);
       g.appendChild(title);
 
+      g.setAttribute('tabindex', '0');
+      g.setAttribute('role', 'button');
+      g.setAttribute('aria-label', t('graphNodeAria', pos.id, badgeLabel, pos.outCount));
+
       // Single-click pins spotlight; double-click jumps straight to scene in editor
       g.addEventListener('click', (ev) => {
         if (didDragGraph) return;
@@ -1812,6 +1902,26 @@ function renderStoryGraph(ast) {
         if (line) {
           jumpToLocation(line, 1);
           showToast(t('toastJumpedScene', pos.id, line));
+        }
+      });
+
+      g.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' && ev.shiftKey) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const line = sceneLineMap.get(pos.id);
+          if (line) {
+            jumpToLocation(line, 1);
+            showToast(t('toastJumpedScene', pos.id, line));
+          }
+        } else if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          ev.stopPropagation();
+          setPinnedScene(pinnedScene === pos.id ? null : pos.id);
+        } else if (ev.key === 'Escape' && pinnedScene) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          setPinnedScene(null);
         }
       });
     }
@@ -1907,7 +2017,7 @@ graphPinJumpBtn.addEventListener('click', () => {
   const line = currentSceneLines.get(pinnedScene);
   if (line) {
     jumpToLocation(line, 1);
-    showToast(`Jumped to scene ${pinnedScene} (Ln ${line})`);
+    showToast(t('toastJumpedScene', pinnedScene, line));
   }
 });
 
@@ -2000,6 +2110,9 @@ function updateResetVisibility() {
 
   resetExampleBtn.classList.toggle('hidden', !canResetToExample);
   resetMenuSep.classList.toggle('hidden', !canResetToExample);
+  if (editorResetBtn) {
+    editorResetBtn.classList.toggle('hidden', !canResetToExample);
+  }
   if (canResetToExample) {
     resetExampleLabel.textContent = t('resetMenuBtnNamed', currentFileName);
   }
@@ -2013,7 +2126,7 @@ function renderWelcomeStage() {
   terminalOutput.innerHTML = `
     <div class="story-welcome">
       <h2>${canRun ? escapeHtml(t('welcomeTitleReady', storyName)) : escapeHtml(t('welcomeTitleError'))}</h2>
-      <p>${canRun ? t('welcomeBodyReady') : t('welcomeBodyError')}</p>
+      <p>${canRun ? t('welcomeBodyReady', IS_MAC ? '⌘' : 'Ctrl') : t('welcomeBodyError')}</p>
     </div>
   `;
 }
@@ -2237,6 +2350,9 @@ async function startStory() {
   const { signal } = activeController;
   setRunningUI(true);
   switchTab('play');
+  if (window.matchMedia('(max-width: 960px)').matches) {
+    setMobilePane('output');
+  }
 
   terminalOutput.innerHTML = '';
   currentCliTurn = null;
@@ -2790,14 +2906,19 @@ examplesMenu.addEventListener('click', async (e) => {
   loadExample(key);
 });
 
-resetExampleBtn.addEventListener('click', async () => {
+async function handleResetExample() {
   closeAllMenus();
   if (!activeExampleKey || isCustomFile) return;
   const ok = await confirmDiscardIfDirty();
   if (!ok) return;
   loadExample(activeExampleKey);
   showToast(t('toastRestored'));
-});
+}
+
+resetExampleBtn.addEventListener('click', handleResetExample);
+if (editorResetBtn) {
+  editorResetBtn.addEventListener('click', handleResetExample);
+}
 
 function bootPlayground() {
   try {
