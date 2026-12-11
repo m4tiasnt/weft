@@ -127,26 +127,39 @@ npm install
 
 ### CLI Usage
 ```bash
-# Play an interactive story in the terminal
-node bin/weft.js play examples/village_quest.weft
+# Play an interactive story in the terminal (English or Spanish)
+node bin/weft.js play examples/en/midnight_bakery.weft
+node bin/weft.js play examples/es/panaderia_medianoche.weft
 
 # Play with runtime trace (scene transitions & variable changes)
-node bin/weft.js play examples/village_quest.weft --debug
+node bin/weft.js play examples/en/clockwork_loop.weft --debug
 
 # Run syntax + static semantic checks
-node bin/weft.js check examples/village_quest.weft
+node bin/weft.js check examples/en/orbital_drift.weft
 node bin/weft.js check examples/invalid_demo.weft
 
 # Export story flow as a Mermaid diagram
-node bin/weft.js graph examples/village_quest.weft
+node bin/weft.js graph examples/en/velvet_court.weft
 
 # Build a self-contained playable HTML game
-node bin/weft.js build examples/village_quest.weft -o dist/village_quest.html
+node bin/weft.js build examples/en/clockwork_loop.weft -o dist/clockwork_loop.html
 
 # Inspect lexer tokens or parsed AST
-node bin/weft.js tokens examples/haunted_manor.weft
-node bin/weft.js ast examples/haunted_manor.weft
+node bin/weft.js tokens examples/en/ashen_arena.weft
+node bin/weft.js ast examples/en/rain_on_elm.weft
 ```
+
+### Showcase Stories (`examples/en/` & `examples/es/`)
+
+| # | English | Spanish | Highlighted Weft Features |
+| :- | :--- | :--- | :--- |
+| 01 | `midnight_bakery.weft` | `panaderia_medianoche.weft` | `show`, `ask`, `{interpolation}`, `set`, `choice`, `if / else` |
+| 02 | `orbital_drift.weft` | `deriva_orbital.weft` | Lists `[]`, `add`, `remove`, `has`, `len()`, conditional `choice` guards |
+| 03 | `ashen_arena.weft` | `arena_ceniza.weft` | `random(min, max)`, arithmetic (`+ - * / %`, unary `-`), combat loop |
+| 04 | `rain_on_elm.weft` | `lluvia_en_el_muelle.weft` | Free-text `ask`, `lower()`, `upper()`, `has` substrings, `and / or / not` |
+| 05 | `abyssal_rig.weft` | `estacion_abisal.weft` | Multi-resource simulation, `if / else if / else`, delayed consequences |
+| 06 | `velvet_court.weft` | `corte_terciopelo.weft` | Competing faction counters, guarded dialogue, parallel endings |
+| 07 | `clockwork_loop.weft` | `bucle_del_reloj.weft` | Loop-safe time-reset hub, persistent memory list, all features combined |
 
 ### Web Playground
 ```bash

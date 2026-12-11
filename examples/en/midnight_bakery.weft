@@ -1,0 +1,96 @@
+// The Midnight Bakery
+
+story MidnightBakery {
+    scene RainyStreet {
+        set pastry = "none";
+        set warmth = 0;
+
+        show "00:17. Rain needles the awning of a narrow shop you have never noticed before.";
+        show "Warm cardamom and toasted butter drift through a cracked transom window.";
+        show "A chalk sign hangs behind the glass: OPEN UNTIL TWO. NO COIN ACCEPTED.";
+        ask guest "The baker looks up from a flour-dusted counter. \"Name for the cup?\"";
+
+        if guest == "" {
+            set guest = "Traveler";
+        }
+
+        show "\"Good evening, {guest},\" she says, sliding a chipped mug toward you.";
+        show "\"Here, you pay with one honest thing you left unsaid today.\"";
+        goto Counter;
+    }
+
+    scene Counter {
+        show "Three trays steam under brass lamps: burnt-honey brioche, dark-fig tart, and sea-salt sourdough.";
+        choice "What do you reach for?" {
+            "A burnt-honey brioche (sweet, still cracking from the oven)" -> {
+                set pastry = "burnt-honey brioche";
+                set warmth = warmth + 2;
+                goto Confession;
+            }
+            "A dark-fig tart (sharp, bitter at the edges)" -> {
+                set pastry = "dark-fig tart";
+                set warmth = warmth + 1;
+                goto Confession;
+            }
+            "Just black coffee — watch the rain instead" -> {
+                set pastry = "black coffee";
+                goto Confession;
+            }
+        }
+    }
+
+    scene Confession {
+        show "You wrap your fingers around your {pastry}. The oven ticks softly as it cools.";
+        show "The baker leans on her elbows, waiting—not impatient, just steady.";
+
+        choice "What do you leave on the counter?" {
+            "\"I turned down a job I wanted because I was afraid to be bad at it.\"" -> {
+                set warmth = warmth + 2;
+                goto BakerReply;
+            }
+            "\"I walked past an old friend on the train and pretended not to see them.\"" -> {
+                set warmth = warmth + 1;
+                goto BakerReply;
+            }
+            "Say nothing. Leave a crumpled transit ticket instead." -> QuietExit;
+        }
+    }
+
+    scene BakerReply {
+        show "She listens without interrupting, then dusts a fresh loaf with rye flour.";
+
+        if warmth >= 4 {
+            show "\"Courage tastes terrible until you swallow the first bite, {guest},\" she smiles.";
+            show "She wraps a second {pastry} in brown paper and ties it with kitchen twine.";
+            goto DawnWalk;
+        } else {
+            show "\"Most doors stay unlocked longer than we think, {guest},\" she says quietly.";
+            show "She refills your cup before the streetlamp outside flickers amber.";
+            goto NightTrain;
+        }
+    }
+
+    scene DawnWalk {
+        show "When you push the door open, the rain has thinned to mist.";
+        show "The paper parcel is still warm against your ribs—a small weight you actually want to carry.";
+        show "You pull out your phone and start typing the message you avoided all week.";
+        show "--- Ending: Warm Parcel ---";
+        end;
+    }
+
+    scene NightTrain {
+        show "You step back onto the wet pavement as the 01:40 tram rattles around the corner.";
+        show "Behind you, the bakery bell does not ring; the chalk sign already reads CLOSED.";
+        show "Still, the taste of {pastry} lingers all the way home, quieter and lighter than before.";
+        show "--- Ending: The 01:40 Tram ---";
+        end;
+    }
+
+    scene QuietExit {
+        show "The baker studies the creased ticket, nods once, and sets it beside the register.";
+        show "\"Fair enough, {guest}. Some debts take another night to name.\"";
+        show "Outside, the rain drums steady and forgiving as you walk into the dark.";
+        show "--- Ending: Kept for Later ---";
+        end;
+    }
+}

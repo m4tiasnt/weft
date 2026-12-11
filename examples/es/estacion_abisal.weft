@@ -1,0 +1,159 @@
+// Estación Abisal 7
+
+story EstacionAbisal {
+    scene Apagon {
+        set dia = 1;
+        set oxigeno = 70;
+        set casco = 75;
+        set energia = 60;
+        set baliza_sincronizada = false;
+        set fumarola_conectada = false;
+
+        show "FOSA ABISAL — 3.800 METROS DE PROFUNDIDAD. ESTACIÓN TÉRMICA 7.";
+        show "Un derrumbe submarino cortó el cable de superficie. El sumergible de rescate Aurelia llegará recién en 4 días.";
+        show "Las mamparas gimen bajo 380 atmósferas de agua negra. Cada punto de energía se paga caro.";
+        goto PuenteMando;
+    }
+
+    scene PuenteMando {
+        if oxigeno <= 0 or casco <= 0 {
+            goto Aplastado;
+        }
+        if dia > 4 {
+            goto LlegadaRescate;
+        }
+
+        show "";
+        show "=== Día {dia} de 4 | Oxígeno: {oxigeno}% | Casco: {casco}% | Energía: {energia}% ===";
+        if energia <= 20 {
+            show "Alerta: Solo luces de emergencia. Los purificadores giran demasiado lento.";
+        } else if casco <= 35 {
+            show "Alerta: Finas grietas filtran salmuera helada en el Sector B.";
+        } else {
+            show "Sistemas en consumo mínimo. Los pulsos del sonar rebotan contra las paredes del cañón.";
+        }
+
+        choice "Elige la prioridad de hoy:" {
+            "Forzar los purificadores de O2 al máximo (+25% Oxígeno, -20% Energía)" if energia >= 20 -> {
+                set oxigeno = oxigeno + 25;
+                set energia = energia - 20;
+                show "Los ventiladores rugen. Un aire frío y limpio vuelve a circular por la cubierta.";
+                goto EventoNocturno;
+            }
+            "Soldar las juntas de presión en el Sector B (+20% Casco, -15% Oxígeno, -10% Energía)" if energia >= 10 -> {
+                set casco = casco + 20;
+                set oxigeno = oxigeno - 15;
+                set energia = energia - 10;
+                show "Los arcos de soldadura brillan en azul entre la neblina fría. Los crujidos se apagan poco a poco.";
+                goto EventoNocturno;
+            }
+            "Conectar la turbina a la fumarola hidrotermal (+35% Energía, -15% Casco)" if not fumarola_conectada -> {
+                set fumarola_conectada = true;
+                set energia = energia + 35;
+                set casco = casco - 15;
+                show "El chorro hirviente golpea la toma. Las baterías se recargan de golpe, pero la junta exterior queda dañada.";
+                goto EventoNocturno;
+            }
+            "Calibrar la baliza acústica de rescate (-15% Energía, fija coordenadas)" if not baliza_sincronizada and energia >= 15 -> {
+                set baliza_sincronizada = true;
+                set energia = energia - 15;
+                show "Una señal acústica nítida sube a través de casi cuatro kilómetros de océano oscuro.";
+                goto EventoNocturno;
+            }
+            "Ahorrar aire en sacos térmicos (-5% Oxígeno, +10% Energía de reserva)" -> {
+                set oxigeno = oxigeno - 5;
+                set energia = energia + 10;
+                show "Apagas las luces de cubierta y dejas que la batería auxiliar recupere algo de carga.";
+                goto EventoNocturno;
+            }
+        }
+    }
+
+    scene EventoNocturno {
+        set oxigeno = oxigeno - 15;
+        if dia == 2 {
+            goto Temblor;
+        } else if dia == 3 {
+            goto DerivaBioluminiscente;
+        } else {
+            set dia = dia + 1;
+            goto PuenteMando;
+        }
+    }
+
+    scene Temblor {
+        show "03:00 — Una réplica sacude el fondo marino. Las herramientas sueltas tintinean sobre la rejilla.";
+        if fumarola_conectada {
+            set casco = casco - 15;
+            show "¡La toma térmica resentida recibe el golpe de lleno: el casco cae un 15%!";
+        } else {
+            set casco = casco - 10;
+            show "La estructura tiembla y pierde un 10% de resistencia, pero las juntas aguantan.";
+        }
+        set dia = dia + 1;
+        goto PuenteMando;
+    }
+
+    scene DerivaBioluminiscente {
+        show "Noche del día 3 — Un banco de organismos bioluminiscentes se arremolina frente al ventanal, atraído por el calor.";
+        choice "¿Qué decides hacer?" {
+            "Encender los reflectores para dispersarlos (-10% Energía, evita obstruir las tomas)" if energia >= 10 -> {
+                set energia = energia - 10;
+                show "La nube celeste se aleja hacia la oscuridad. Las tomas quedan despejadas.";
+                set dia = dia + 1;
+                goto PuenteMando;
+            }
+            "Dejar las luces apagadas y observar en silencio (ahorra energía, tapa el filtro: -10% Oxígeno)" -> {
+                set oxigeno = oxigeno - 10;
+                show "Cintas de luz azul giran a centímetros del cristal: hipnóticas, silenciosas y caras para el filtro.";
+                set dia = dia + 1;
+                goto PuenteMando;
+            }
+        }
+    }
+
+    scene LlegadaRescate {
+        show "";
+        show "Día 5 — Un doble pulso de sonar retumba contra el casco. El sumergible Aurelia ya está encima.";
+
+        if baliza_sincronizada and casco >= 50 and oxigeno >= 25 {
+            goto ExtraccionLimpia;
+        } else if baliza_sincronizada {
+            goto AcoplamientoLimite;
+        } else {
+            goto AscensoCiego;
+        }
+    }
+
+    scene ExtraccionLimpia {
+        show "Aurelia sigue tu señal acústica y se acopla al primer intento.";
+        show "Cruzas a la esclusa tibia con {oxigeno}% de oxígeno y {casco}% de casco todavía en el tablero.";
+        show "La estación queda entera para recuperarla más adelante. Una maniobra impecable bajo presión extrema.";
+        show "--- Final: Rescate Impecable ---";
+        end;
+    }
+
+    scene AcoplamientoLimite {
+        show "Tu baliza guía al Aurelia entre el lodo justo cuando el Sector B empieza a ceder detrás de ti.";
+        show "Abres la escotilla, saltas adentro y ves apagarse las luces de la Estación 7 en la negrura.";
+        show "Magullado y tosiendo aire helado, pero vivo con {oxigeno}% de O2.";
+        show "--- Final: Evacuación al Límite ---";
+        end;
+    }
+
+    scene AscensoCiego {
+        show "Sin baliza calibrada, el Aurelia rastrea dos kilómetros al norte, demasiado lejos para oírte.";
+        show "Sueltas el lastre de emergencia de la cápsula y sales disparado hacia la superficie.";
+        show "Tres horas brutales después flotas bajo un cielo gris mientras un helicóptero gira hacia tu bengala.";
+        show "--- Final: Ascenso de Emergencia ---";
+        end;
+    }
+
+    scene Aplastado {
+        show "";
+        show "Un chasquido seco recorre el Sector B en el instante en que el último indicador llega a cero.";
+        show "La fosa es paciente, fría y oscura. La Estación 7 queda en silencio.";
+        show "--- Final: Silencio en la Fosa ---";
+        end;
+    }
+}

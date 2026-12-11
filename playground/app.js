@@ -1,16 +1,63 @@
 import { tokenize, parse, analyze, runStory, buildStoryGraph, toMermaid, exportToHtml } from '@weft';
 import { initLang, getLang, setLang, t, applyStaticTranslations } from './i18n.js';
-import villageSrc from '../examples/village_quest.weft?raw';
-import manorSrc from '../examples/haunted_manor.weft?raw';
+import bakeryEnSrc from '../examples/en/midnight_bakery.weft?raw';
+import bakeryEsSrc from '../examples/es/panaderia_medianoche.weft?raw';
+import orbitalEnSrc from '../examples/en/orbital_drift.weft?raw';
+import orbitalEsSrc from '../examples/es/deriva_orbital.weft?raw';
+import arenaEnSrc from '../examples/en/ashen_arena.weft?raw';
+import arenaEsSrc from '../examples/es/arena_ceniza.weft?raw';
+import noirEnSrc from '../examples/en/rain_on_elm.weft?raw';
+import noirEsSrc from '../examples/es/lluvia_en_el_muelle.weft?raw';
+import abyssalEnSrc from '../examples/en/abyssal_rig.weft?raw';
+import abyssalEsSrc from '../examples/es/estacion_abisal.weft?raw';
+import courtEnSrc from '../examples/en/velvet_court.weft?raw';
+import courtEsSrc from '../examples/es/corte_terciopelo.weft?raw';
+import loopEnSrc from '../examples/en/clockwork_loop.weft?raw';
+import loopEsSrc from '../examples/es/bucle_del_reloj.weft?raw';
 import brokenSrc from '../examples/invalid_demo.weft?raw';
 
 const normalizeNewlines = (s) => String(s).replace(/\r\n/g, '\n');
 
 const EXAMPLES = {
-  village: { file: 'village_quest.weft', title: 'Village Quest', code: normalizeNewlines(villageSrc) },
-  manor: { file: 'haunted_manor.weft', title: 'Haunted Manor', code: normalizeNewlines(manorSrc) },
-  broken: { file: 'invalid_demo.weft', title: 'Semantic Diagnostics', code: normalizeNewlines(brokenSrc) },
+  bakery: {
+    en: { file: 'midnight_bakery.weft', code: normalizeNewlines(bakeryEnSrc) },
+    es: { file: 'panaderia_medianoche.weft', code: normalizeNewlines(bakeryEsSrc) },
+  },
+  orbital: {
+    en: { file: 'orbital_drift.weft', code: normalizeNewlines(orbitalEnSrc) },
+    es: { file: 'deriva_orbital.weft', code: normalizeNewlines(orbitalEsSrc) },
+  },
+  arena: {
+    en: { file: 'ashen_arena.weft', code: normalizeNewlines(arenaEnSrc) },
+    es: { file: 'arena_ceniza.weft', code: normalizeNewlines(arenaEsSrc) },
+  },
+  noir: {
+    en: { file: 'rain_on_elm.weft', code: normalizeNewlines(noirEnSrc) },
+    es: { file: 'lluvia_en_el_muelle.weft', code: normalizeNewlines(noirEsSrc) },
+  },
+  abyssal: {
+    en: { file: 'abyssal_rig.weft', code: normalizeNewlines(abyssalEnSrc) },
+    es: { file: 'estacion_abisal.weft', code: normalizeNewlines(abyssalEsSrc) },
+  },
+  court: {
+    en: { file: 'velvet_court.weft', code: normalizeNewlines(courtEnSrc) },
+    es: { file: 'corte_terciopelo.weft', code: normalizeNewlines(courtEsSrc) },
+  },
+  loop: {
+    en: { file: 'clockwork_loop.weft', code: normalizeNewlines(loopEnSrc) },
+    es: { file: 'bucle_del_reloj.weft', code: normalizeNewlines(loopEsSrc) },
+  },
+  broken: {
+    en: { file: 'invalid_demo.weft', code: normalizeNewlines(brokenSrc) },
+    es: { file: 'invalid_demo.weft', code: normalizeNewlines(brokenSrc) },
+  },
 };
+
+function getExampleVariant(key, lang = getLang()) {
+  const entry = EXAMPLES[key];
+  if (!entry) return null;
+  return entry[lang] || entry.en;
+}
 
 const EDITOR_LINE_HEIGHT = 22;
 
@@ -26,15 +73,41 @@ const workspace = document.getElementById('workspace');
 const paneSplitter = document.getElementById('paneSplitter');
 const langToggle = document.getElementById('langToggle');
 const themeToggle = document.getElementById('themeToggle');
-const exampleSelect = document.getElementById('exampleSelect');
 const statusBadge = document.getElementById('statusBadge');
 const statusText = document.getElementById('statusText');
 const exportHtmlBtn = document.getElementById('exportHtmlBtn');
 
+const fileMenuWrap = document.getElementById('fileMenuWrap');
+const fileMenuBtn = document.getElementById('fileMenuBtn');
+const fileMenu = document.getElementById('fileMenu');
+const examplesMenuWrap = document.getElementById('examplesMenuWrap');
+const examplesMenuBtn = document.getElementById('examplesMenuBtn');
+const examplesMenu = document.getElementById('examplesMenu');
+const newFileBtn = document.getElementById('newFileBtn');
+const openFileBtn = document.getElementById('openFileBtn');
+const saveFileBtn = document.getElementById('saveFileBtn');
+const renameFileBtn = document.getElementById('renameFileBtn');
+const resetMenuSep = document.getElementById('resetMenuSep');
+const resetExampleBtn = document.getElementById('resetExampleBtn');
+const resetExampleLabel = document.getElementById('resetExampleLabel');
+const fileLabelBtn = document.getElementById('fileLabelBtn');
 const fileLabel = document.getElementById('fileLabel');
+const dirtyDot = document.getElementById('dirtyDot');
+const dirtySrText = document.getElementById('dirtySrText');
+const fileRenameInput = document.getElementById('fileRenameInput');
+const openFileInput = document.getElementById('openFileInput');
+
+const editorPane = document.querySelector('.pane-editor');
+const tabModeBadge = document.getElementById('tabModeBadge');
 const findCodeBtn = document.getElementById('findCodeBtn');
 const formatCodeBtn = document.getElementById('formatCodeBtn');
-const resetExampleBtn = document.getElementById('resetExampleBtn');
+const confirmDialog = document.getElementById('confirmDialog');
+const confirmDialogTitle = document.getElementById('confirmDialogTitle');
+const confirmDialogBody = document.getElementById('confirmDialogBody');
+const confirmCancelBtn = document.getElementById('confirmCancelBtn');
+const confirmSaveBtn = document.getElementById('confirmSaveBtn');
+const confirmProceedBtn = document.getElementById('confirmProceedBtn');
+const srAnnounce = document.getElementById('srAnnounce');
 const editorFindBar = document.getElementById('editorFindBar');
 const editorFindInput = document.getElementById('editorFindInput');
 const editorFindCount = document.getElementById('editorFindCount');
@@ -111,6 +184,14 @@ let prevVarSnapshot = new Map();
 let recentUpdatedVars = new Set();
 let graphDirection = 'TD'; // 'TD' | 'LR'
 let graphZoom = 1;
+let activeExampleKey = 'bakery';
+let currentFileName = 'midnight_bakery.weft';
+let savedSourceSnapshot = '';
+let isCustomFile = false;
+let tabMovesFocus = false;
+let draftSaveTimer = null;
+const DRAFT_STORAGE_KEY = 'weft-playground-draft-v1';
+const IS_MAC = /Mac|iPhone|iPad|iPod/i.test(navigator.userAgentData?.platform || navigator.platform || '');
 let graphPanX = 0;
 let graphPanY = 0;
 let graphBounds = { width: 600, height: 400 };
@@ -182,6 +263,7 @@ function showTooltipFor(target, immediate = false) {
     uiTooltipEl.textContent = target.dataset.tooltip || '';
     if (!uiTooltipEl.textContent) return;
     uiTooltipEl.setAttribute('aria-hidden', 'false');
+    target.setAttribute('aria-describedby', 'uiTooltip');
     positionTooltip(target);
     uiTooltipEl.classList.add('is-visible');
   };
@@ -194,6 +276,9 @@ function showTooltipFor(target, immediate = false) {
 
 function hideTooltip() {
   clearTimeout(tooltipShowTimer);
+  if (activeTooltipTarget) {
+    activeTooltipTarget.removeAttribute('aria-describedby');
+  }
   activeTooltipTarget = null;
   uiTooltipEl.classList.remove('is-visible');
   uiTooltipEl.setAttribute('aria-hidden', 'true');
@@ -261,8 +346,17 @@ themeToggle.addEventListener('click', () => {
 // Language Management (EN / ES)
 // ============================================================================
 function applyLanguage(lang, refreshDynamic = true) {
+  const prevLang = getLang();
+  const activeKey = activeExampleKey;
+  const prevVariant = activeKey ? getExampleVariant(activeKey, prevLang) : null;
+  const wasUnmodified =
+    !isCustomFile &&
+    prevVariant &&
+    normalizeNewlines(editor.value).trimEnd() === normalizeNewlines(prevVariant.code).trimEnd();
+
   setLang(lang);
   applyStaticTranslations(document);
+  applyOsShortcuts();
   const currentTheme = document.documentElement.dataset.theme || 'light';
   themeToggle.setAttribute(
     'aria-label',
@@ -274,12 +368,39 @@ function applyLanguage(lang, refreshDynamic = true) {
   if (!isRunning) {
     userInput.placeholder = t('inputPlaceholderIdle');
   }
+  updateActiveLineUI(false);
+  if (currentActiveScene) {
+    graphLiveScene.textContent = t('graphActiveScene', currentActiveScene);
+  }
+  if (pinnedScene) {
+    setPinnedScene(pinnedScene);
+  }
   if (refreshDynamic) {
+    const nextVariant = activeKey ? getExampleVariant(activeKey, lang) : null;
+    if (wasUnmodified && nextVariant && nextVariant.code !== prevVariant.code) {
+      loadExample(activeKey);
+      return;
+    }
     if (prevVarSnapshot.size === 0) {
       varsBar.innerHTML = `<span class="muted">${escapeHtml(t('noVars'))}</span>`;
     }
+    updateResetVisibility();
     compileSource();
   }
+}
+
+function applyOsShortcuts() {
+  if (!IS_MAC) return;
+  document.querySelectorAll('[data-shortcut]').forEach((el) => {
+    const spec = el.dataset.shortcut;
+    el.textContent = spec.replace(/mod\+/g, '⌘').replace(/Alt\+/g, '⌥').replace(/Shift\+/g, '⇧');
+  });
+  document.querySelectorAll('[data-shortcut-html]').forEach((el) => {
+    const parts = el.dataset.shortcutHtml
+      .split('+')
+      .map((p) => (p === 'mod' ? '⌘' : p === 'Alt' ? '⌥' : p === 'Shift' ? '⇧' : p));
+    el.innerHTML = parts.map((p) => `<kbd>${p}</kbd>`).join(' + ');
+  });
 }
 
 langToggle.addEventListener('click', () => {
@@ -289,6 +410,7 @@ langToggle.addEventListener('click', () => {
 // Initialize language & theme on load
 initLang();
 applyStaticTranslations(document);
+applyOsShortcuts();
 (() => {
   let initial = 'light';
   try {
@@ -430,7 +552,7 @@ function getCursorLineCol() {
 
 function updateActiveLineUI(flash = false) {
   const { line, col } = getCursorLineCol();
-  cursorPos.textContent = `Ln ${line}, Col ${col}`;
+  cursorPos.textContent = t('cursorPos', line, col);
 
   const topOffset = 14 + (line - 1) * EDITOR_LINE_HEIGHT - editor.scrollTop;
   activeLineHighlight.style.top = `${topOffset}px`;
@@ -512,11 +634,30 @@ editor.addEventListener('scroll', syncEditorScroll);
 editor.addEventListener('click', () => updateActiveLineUI(false));
 editor.addEventListener('keyup', () => updateActiveLineUI(false));
 
+function announceSr(message) {
+  if (!srAnnounce) return;
+  srAnnounce.textContent = '';
+  requestAnimationFrame(() => {
+    srAnnounce.textContent = message;
+  });
+}
+
+function setTabFocusMode(enabled) {
+  tabMovesFocus = enabled;
+  tabModeBadge.classList.toggle('hidden', !enabled);
+  announceSr(enabled ? t('srTabFocusOn') : t('srTabFocusOff'));
+}
+
 editor.addEventListener('keydown', (e) => {
   if (e.key === 'Tab') {
+    if (tabMovesFocus) return;
     e.preventDefault();
     replaceEditorTextPreservingUndo('    ', editor.selectionStart, editor.selectionEnd);
     scheduleCompile();
+  } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'm') {
+    e.preventDefault();
+    setTabFocusMode(!tabMovesFocus);
+    showToast(tabMovesFocus ? t('srTabFocusOn') : t('srTabFocusOff'));
   } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
     e.preventDefault();
     if (!runBtn.disabled) startStory();
@@ -731,7 +872,10 @@ function stepFindMatch(delta) {
   scrollToFindMatch(false);
 }
 
-findCodeBtn.addEventListener('click', openEditorFind);
+findCodeBtn.addEventListener('click', () => {
+  closeAllMenus();
+  openEditorFind();
+});
 editorFindClose.addEventListener('click', closeEditorFind);
 editorFindPrev.addEventListener('click', () => stepFindMatch(-1));
 editorFindNext.addEventListener('click', () => stepFindMatch(1));
@@ -750,16 +894,41 @@ editorFindInput.addEventListener('keydown', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+  const key = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && key === 'f') {
     e.preventDefault();
+    closeAllMenus();
     openEditorFind();
-  } else if (e.key === 'Escape' && !editorFindBar.classList.contains('hidden')) {
+  } else if ((e.ctrlKey || e.metaKey) && key === 'o') {
     e.preventDefault();
-    closeEditorFind();
+    closeAllMenus();
+    openFileInput.click();
+  } else if ((e.ctrlKey || e.metaKey) && key === 's') {
+    e.preventDefault();
+    closeAllMenus();
+    saveCurrentWeftFile();
+  } else if (e.key === 'F2' && !confirmDialog.open) {
+    e.preventDefault();
+    closeAllMenus();
+    startInlineRename();
+  } else if (e.key === 'Escape') {
+    if (!fileMenu.classList.contains('hidden')) {
+      e.preventDefault();
+      closeAllMenus(fileMenuBtn);
+    } else if (!examplesMenu.classList.contains('hidden')) {
+      e.preventDefault();
+      closeAllMenus(examplesMenuBtn);
+    } else if (!editorFindBar.classList.contains('hidden')) {
+      e.preventDefault();
+      closeEditorFind();
+    }
   }
 });
 
-formatCodeBtn.addEventListener('click', applyCodeFormat);
+formatCodeBtn.addEventListener('click', () => {
+  closeAllMenus();
+  applyCodeFormat();
+});
 
 // ============================================================================
 // Tabs
@@ -822,7 +991,7 @@ function renderDiagnostics(list) {
         <span class="diag-code">${escapeHtml(code)}</span>
         <span class="diag-msg">${escapeHtml(d.message)}</span>
       </span>
-      <span class="diag-loc">Ln ${d.line}:${d.column}</span>
+      <span class="diag-loc">${escapeHtml(t('locShort', d.line, d.column))}</span>
     `;
     btn.addEventListener('click', () => jumpToLocation(d.line, d.column + 1));
     diagnosticsPanel.appendChild(btn);
@@ -883,7 +1052,7 @@ function renderTokensTable() {
             : cat === 'op'
               ? 'tok-badge-op'
               : '';
-      return `<tr data-line="${t.line}" data-col="${t.column}">
+      return `<tr data-line="${t.line}" data-col="${t.column}" tabindex="0">
         <td>${t.line}:${t.column}</td>
         <td><span class="tok-badge ${badgeCls}">${escapeHtml(t.type)}</span></td>
         <td>${escapeHtml(t.text)}</td>
@@ -895,6 +1064,14 @@ function renderTokensTable() {
 tokensBody.addEventListener('click', (e) => {
   const row = e.target.closest('tr[data-line]');
   if (!row) return;
+  jumpToLocation(Number(row.dataset.line), Number(row.dataset.col) + 1);
+});
+
+tokensBody.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const row = e.target.closest('tr[data-line]');
+  if (!row) return;
+  e.preventDefault();
   jumpToLocation(Number(row.dataset.line), Number(row.dataset.col) + 1);
 });
 
@@ -999,7 +1176,7 @@ function buildAstDom(value, key, depth, query) {
       const locBtn = document.createElement('button');
       locBtn.type = 'button';
       locBtn.className = 'ast-loc-btn';
-      locBtn.textContent = `Ln ${value.loc.line}:${value.loc.column}`;
+      locBtn.textContent = t('locShort', value.loc.line, value.loc.column);
       locBtn.title = 'Jump to source line';
       locBtn.addEventListener('click', (e) => {
         e.preventDefault();
@@ -1270,13 +1447,13 @@ function syncActiveNodeInGraph() {
     const badgeText = nodeEl.querySelector('.g-node-badge-text');
     if (badgeText) {
       if (isNowActive) {
-        badgeText.textContent = 'ACTIVE';
+        badgeText.textContent = t('graphBadgeActive');
       } else if (nodeEl.classList.contains('is-entry')) {
-        badgeText.textContent = 'ENTRY';
+        badgeText.textContent = t('graphBadgeEntry');
       } else if (nodeEl.dataset.terminal === 'true') {
-        badgeText.textContent = 'END';
+        badgeText.textContent = t('graphBadgeEnd');
       } else {
-        badgeText.textContent = 'SCENE';
+        badgeText.textContent = t('graphBadgeScene');
       }
     }
   });
@@ -1316,7 +1493,7 @@ function setPinnedScene(sceneId) {
   }
   if (pinnedScene) {
     const line = currentSceneLines.get(pinnedScene);
-    graphPinLabel.textContent = line ? `Pinned: ${pinnedScene} (Ln ${line})` : `Pinned: ${pinnedScene}`;
+    graphPinLabel.textContent = t('graphPinned', pinnedScene, line);
     graphPinJumpBtn.classList.toggle('hidden', !line);
     graphPinBar.classList.remove('hidden');
     graphHint.classList.add('hidden');
@@ -1346,7 +1523,7 @@ function renderStoryGraph(ast) {
     currentGraph = null;
     currentSceneLines = new Map();
     setPinnedScene(null);
-    graphContainer.innerHTML = '<p class="muted">Fix syntax errors to generate the story graph.</p>';
+    graphContainer.innerHTML = `<p class="muted">${escapeHtml(t('graphFixErrors'))}</p>`;
     return;
   }
 
@@ -1481,7 +1658,7 @@ function renderStoryGraph(ast) {
     g.appendChild(path);
 
     const hasReadableLabels = e.labels.length > 0 && !(e.labels.length === 1 && e.labels[0] === 'end');
-    const targetName = e.to === '__END__' ? 'End' : e.to;
+    const targetName = e.to === '__END__' ? t('graphEndNode') : e.to;
     const fullTooltip = hasReadableLabels
       ? e.count > 1
         ? `${e.from} → ${targetName}:\n• ${e.labels.join('\n• ')}`
@@ -1491,7 +1668,7 @@ function renderStoryGraph(ast) {
     if (hasReadableLabels) {
       const displayLabel =
         e.count > 1
-          ? `${e.count} routes`
+          ? t('graphRoutes', e.count)
           : e.labels[0].length > 16
             ? `${e.labels[0].slice(0, 14)}…`
             : e.labels[0];
@@ -1575,16 +1752,16 @@ function renderStoryGraph(ast) {
         'text-anchor': 'middle',
         class: 'g-node-title',
       });
-      title.textContent = 'End';
+      title.textContent = t('graphEndNode');
       g.appendChild(title);
     } else {
       const badgeLabel = isNowActive
-        ? 'ACTIVE'
+        ? t('graphBadgeActive')
         : pos.isEntry
-          ? 'ENTRY'
+          ? t('graphBadgeEntry')
           : pos.isTerminal
-            ? 'END'
-            : 'SCENE';
+            ? t('graphBadgeEnd')
+            : t('graphBadgeScene');
       const badgeW = badgeLabel.length * 6.4 + 12;
       const badgeBg = svgEl('rect', {
         x: pos.x + 12,
@@ -1608,7 +1785,7 @@ function renderStoryGraph(ast) {
         'text-anchor': 'end',
         class: 'g-node-sub',
       });
-      routeCount.textContent = `${pos.outCount} route${pos.outCount === 1 ? '' : 's'}`;
+      routeCount.textContent = t('graphRoutes', pos.outCount);
 
       const title = svgEl('text', {
         x: pos.x + 12,
@@ -1634,7 +1811,7 @@ function renderStoryGraph(ast) {
         const line = sceneLineMap.get(pos.id);
         if (line) {
           jumpToLocation(line, 1);
-          showToast(`Jumped to scene ${pos.id} (Ln ${line})`);
+          showToast(t('toastJumpedScene', pos.id, line));
         }
       });
     }
@@ -1787,11 +1964,46 @@ copyMermaidBtn.addEventListener('click', async () => {
 // ============================================================================
 // Compilation Pipeline
 // ============================================================================
+function isBufferDirty() {
+  return (
+    normalizeNewlines(editor.value).trimEnd() !== normalizeNewlines(savedSourceSnapshot).trimEnd()
+  );
+}
+
+function scheduleDraftSave() {
+  clearTimeout(draftSaveTimer);
+  draftSaveTimer = setTimeout(() => {
+    try {
+      const payload = {
+        fileName: currentFileName,
+        code: normalizeNewlines(editor.value),
+        activeExampleKey,
+        isCustomFile,
+        savedSourceSnapshot,
+      };
+      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota or private-mode errors
+    }
+  }, 300);
+}
+
 function updateResetVisibility() {
-  const ex = EXAMPLES[exampleSelect.value];
-  const modified =
-    ex && normalizeNewlines(editor.value).trimEnd() !== normalizeNewlines(ex.code).trimEnd();
-  resetExampleBtn.classList.toggle('hidden', !modified);
+  const dirty = isBufferDirty();
+  dirtyDot.classList.toggle('hidden', !dirty);
+  dirtySrText.textContent = dirty ? ` (${t('unsavedChangesSr')})` : '';
+  fileLabelBtn.dataset.tooltip = dirty ? t('renameTitleTipDirty') : t('renameTitleTip');
+
+  const ex = !isCustomFile && activeExampleKey ? getExampleVariant(activeExampleKey) : null;
+  const canResetToExample =
+    Boolean(ex) && normalizeNewlines(editor.value).trimEnd() !== normalizeNewlines(ex.code).trimEnd();
+
+  resetExampleBtn.classList.toggle('hidden', !canResetToExample);
+  resetMenuSep.classList.toggle('hidden', !canResetToExample);
+  if (canResetToExample) {
+    resetExampleLabel.textContent = t('resetMenuBtnNamed', currentFileName);
+  }
+  scheduleDraftSave();
 }
 
 function renderWelcomeStage() {
@@ -1977,7 +2189,7 @@ function updateActiveScene(sceneName) {
   activeSceneEl.textContent = sceneName || '—';
   if (sceneName) {
     graphLiveBadge.classList.remove('hidden');
-    graphLiveScene.textContent = `Active: ${sceneName}`;
+    graphLiveScene.textContent = t('graphActiveScene', sceneName);
   } else {
     graphLiveBadge.classList.add('hidden');
   }
@@ -2012,7 +2224,7 @@ function stopCurrentRun(showStoppedMsg = false) {
   currentCliTurn = null;
   recentUpdatedVars = new Set();
   if (showStoppedMsg) {
-    appendCliLine('-- Story stopped --', 'is-system');
+    appendCliLine(t('cliStoryStopped'), 'is-system');
   }
 }
 
@@ -2061,7 +2273,7 @@ async function startStory() {
               pendingInputHandler = null;
               recentUpdatedVars.clear();
               varsBar.querySelectorAll('.var-chip.is-updated').forEach((el) => el.classList.remove('is-updated'));
-              appendCliLine(val || '(empty)', 'is-input');
+              appendCliLine(val || t('cliEmptyInput'), 'is-input');
               startCliTurn();
               resolve(val);
             };
@@ -2136,7 +2348,7 @@ async function startStory() {
                 selectIndex(byLabel);
                 return;
               }
-              appendCliLine(`Choose a number between 1 and ${options.length}.`, 'is-error');
+              appendCliLine(t('cliChooseNumber', options.length), 'is-error');
               userInput.disabled = false;
               sendBtn.disabled = false;
               userInput.focus();
@@ -2162,11 +2374,11 @@ async function startStory() {
 
     if (!signal.aborted) {
       renderVars(new Map(Object.entries(result.variables)), recentUpdatedVars);
-      appendCliLine(`-- Story ended (${result.steps} steps) --`, 'is-system');
+      appendCliLine(t('cliStoryEnded', result.steps), 'is-system');
     }
   } catch (err) {
     if (!signal.aborted) {
-      appendCliLine(`Runtime error: ${err.message}`, 'is-error');
+      appendCliLine(t('cliRuntimeError', err.message), 'is-error');
     }
   } finally {
     if (activeController?.signal === signal) {
@@ -2200,27 +2412,256 @@ exportHtmlBtn.addEventListener('click', () => {
   try {
     const activeTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
     const html = exportToHtml(currentAst, { theme: activeTheme, lang: getLang() });
+    const fileName = `${getFileBaseName()}.html`;
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${currentAst.name.toLowerCase()}.html`;
+    a.download = fileName;
     document.body.appendChild(a);
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    showToast(t('toastExported', `${currentAst.name.toLowerCase()}.html`));
+    showToast(t('toastExported', fileName));
   } catch (err) {
     showToast(t('toastExportFailed', err.message));
   }
 });
 
 // ============================================================================
-// Example Switcher & Reset
+// Topbar File & Examples Menus, Inline Rename, Draft Safety & Local .weft I/O
 // ============================================================================
-function loadExample(key) {
-  const ex = EXAMPLES[key];
-  if (!ex) return;
+const NEW_STORY_TEMPLATES = {
+  en: {
+    file: 'untitled.weft',
+    code: `story Untitled {\n    scene Start {\n        show "Your story begins here.";\n        choice "What do you do?" {\n            "Explore further" -> Explore;\n            "Call it a day" -> End;\n        }\n    }\n\n    scene Explore {\n        show "You step into the unknown.";\n        end;\n    }\n\n    scene End {\n        show "Some adventures can wait for tomorrow.";\n        end;\n    }\n}\n`,
+  },
+  es: {
+    file: 'sin_titulo.weft',
+    code: `story SinTitulo {\n    scene Inicio {\n        show "Tu historia comienza aquí.";\n        choice "¿Qué haces?" {\n            "Explorar más allá" -> Explorar;\n            "Dejarlo por hoy" -> Fin;\n        }\n    }\n\n    scene Explorar {\n        show "Das un paso hacia lo desconocido.";\n        end;\n    }\n\n    scene Fin {\n        show "Algunas aventuras pueden esperar hasta mañana.";\n        end;\n    }\n}\n`,
+  },
+};
+
+function getVisibleMenuItems(menuEl) {
+  return Array.from(menuEl.querySelectorAll('.popover-menu-item:not(.hidden)'));
+}
+
+function closeAllMenus(returnFocusTo = null) {
+  [
+    [fileMenuBtn, fileMenu],
+    [examplesMenuBtn, examplesMenu],
+  ].forEach(([btn, menu]) => {
+    if (!menu.classList.contains('hidden')) {
+      menu.classList.add('hidden');
+      btn.setAttribute('aria-expanded', 'false');
+    }
+  });
+  if (returnFocusTo) returnFocusTo.focus();
+}
+
+function togglePopoverMenu(btn, menu, focusFirst = false) {
+  const willOpen = menu.classList.contains('hidden');
+  closeAllMenus();
+  if (!willOpen) return;
+  menu.classList.remove('hidden');
+  btn.setAttribute('aria-expanded', 'true');
+  if (focusFirst) {
+    const items = getVisibleMenuItems(menu);
+    if (items.length > 0) items[0].focus();
+  }
+}
+
+function wirePopoverMenu(btn, menu) {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    togglePopoverMenu(btn, menu, false);
+  });
+
+  btn.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+      if (menu.classList.contains('hidden')) {
+        e.preventDefault();
+        togglePopoverMenu(btn, menu, true);
+      }
+    }
+  });
+
+  menu.addEventListener('keydown', (e) => {
+    const items = getVisibleMenuItems(menu);
+    if (items.length === 0) return;
+    const idx = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      items[(idx + 1) % items.length].focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      items[(idx - 1 + items.length) % items.length].focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      items[0].focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      items[items.length - 1].focus();
+    } else if (e.key === 'Tab') {
+      closeAllMenus();
+    }
+  });
+}
+
+wirePopoverMenu(fileMenuBtn, fileMenu);
+wirePopoverMenu(examplesMenuBtn, examplesMenu);
+
+document.addEventListener('pointerdown', (e) => {
+  if (
+    !fileMenu.classList.contains('hidden') &&
+    !fileMenuWrap.contains(e.target)
+  ) {
+    closeAllMenus();
+  } else if (
+    !examplesMenu.classList.contains('hidden') &&
+    !examplesMenuWrap.contains(e.target)
+  ) {
+    closeAllMenus();
+  }
+});
+
+// Unified filename helpers (.weft & .html always stay in sync)
+function sanitizeFileName(raw) {
+  const cleaned = String(raw || '')
+    .trim()
+    .replace(/[<>:"/\\|?*\x00-\x1f]/g, '')
+    .replace(/\s+/g, '_');
+  if (!cleaned) return null;
+  const stem = cleaned.replace(/\.weft$/i, '');
+  if (!stem) return null;
+  return `${stem}.weft`;
+}
+
+function getFileBaseName() {
+  const base =
+    (currentFileName && currentFileName.trim().replace(/\.weft$/i, '')) ||
+    (currentAst?.name ? currentAst.name.toLowerCase() : 'story');
+  return base || 'story';
+}
+
+function getSaveFileName() {
+  return `${getFileBaseName()}.weft`;
+}
+
+// Inline Rename (click filename, F2, or File -> Rename…)
+let renameActive = false;
+
+function startInlineRename() {
+  if (renameActive) return;
+  renameActive = true;
+  hideTooltip();
+  fileLabelBtn.classList.add('hidden');
+  fileRenameInput.classList.remove('hidden');
+  fileRenameInput.value = currentFileName;
+  fileRenameInput.focus();
+  const dotIdx = currentFileName.toLowerCase().lastIndexOf('.weft');
+  fileRenameInput.setSelectionRange(0, dotIdx > 0 ? dotIdx : currentFileName.length);
+}
+
+function finishInlineRename(commit) {
+  if (!renameActive) return;
+  renameActive = false;
+  if (commit) {
+    const next = sanitizeFileName(fileRenameInput.value);
+    if (next && next !== currentFileName) {
+      currentFileName = next;
+      fileLabel.textContent = currentFileName;
+      updateResetVisibility();
+      showToast(t('toastRenamed', currentFileName));
+    }
+  }
+  fileRenameInput.classList.add('hidden');
+  fileLabelBtn.classList.remove('hidden');
+  fileLabelBtn.focus();
+}
+
+fileLabelBtn.addEventListener('click', startInlineRename);
+renameFileBtn.addEventListener('click', () => {
+  closeAllMenus();
+  startInlineRename();
+});
+
+fileRenameInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    finishInlineRename(true);
+  } else if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    finishInlineRename(false);
+  }
+});
+
+fileRenameInput.addEventListener('blur', () => finishInlineRename(true));
+
+// Unsaved Changes Confirmation Dialog
+function confirmDiscardIfDirty() {
+  if (!isBufferDirty()) return Promise.resolve(true);
+  if (typeof confirmDialog.showModal !== 'function') {
+    return Promise.resolve(window.confirm(t('confirmDiscardBody', currentFileName)));
+  }
+
+  confirmDialogTitle.textContent = t('confirmDiscardTitle');
+  confirmDialogBody.textContent = t('confirmDiscardBody', currentFileName);
+
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (result) => {
+      if (settled) return;
+      settled = true;
+      confirmCancelBtn.removeEventListener('click', onCancel);
+      confirmSaveBtn.removeEventListener('click', onSave);
+      confirmProceedBtn.removeEventListener('click', onDiscard);
+      confirmDialog.removeEventListener('cancel', onCancel);
+      if (confirmDialog.open) confirmDialog.close();
+      resolve(result);
+    };
+
+    const onCancel = (e) => {
+      if (e) e.preventDefault();
+      finish(false);
+    };
+    const onSave = () => {
+      saveCurrentWeftFile();
+      finish(true);
+    };
+    const onDiscard = () => finish(true);
+
+    confirmCancelBtn.addEventListener('click', onCancel);
+    confirmSaveBtn.addEventListener('click', onSave);
+    confirmProceedBtn.addEventListener('click', onDiscard);
+    confirmDialog.addEventListener('cancel', onCancel);
+    confirmDialog.showModal();
+    confirmCancelBtn.focus();
+  });
+}
+
+window.addEventListener('beforeunload', (e) => {
+  if (isCustomFile && isBufferDirty()) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+
+function updateExamplesActiveState() {
+  examplesMenu.querySelectorAll('.example-menu-item').forEach((item) => {
+    const isActive = !isCustomFile && item.dataset.example === activeExampleKey;
+    item.classList.toggle('is-active', isActive);
+    item.setAttribute('aria-checked', String(isActive));
+  });
+}
+
+function loadEditorBuffer(
+  fileName,
+  code,
+  { custom = false, exampleKey = null, snapshot = null } = {}
+) {
+  const normalized = normalizeNewlines(code);
   stopCurrentRun(false);
   prevVarSnapshot = new Map();
   recentUpdatedVars = new Set();
@@ -2228,21 +2669,164 @@ function loadExample(key) {
   setPinnedScene(null);
   astSearch.value = '';
   tokenSearch.value = '';
-  fileLabel.textContent = ex.file;
-  editor.value = ex.code;
+  currentFileName = fileName;
+  savedSourceSnapshot = snapshot !== null ? normalizeNewlines(snapshot) : normalized;
+  isCustomFile = custom;
+  activeExampleKey = custom ? null : exampleKey;
+  fileLabel.textContent = fileName;
+  editor.value = normalized;
   editor.setSelectionRange(0, 0);
   editor.scrollTop = 0;
   editor.scrollLeft = 0;
+  updateExamplesActiveState();
   compileSource();
   syncEditorScroll();
   renderWelcomeStage();
 }
 
-exampleSelect.addEventListener('change', () => loadExample(exampleSelect.value));
-resetExampleBtn.addEventListener('click', () => {
-  loadExample(exampleSelect.value);
+function saveCurrentWeftFile() {
+  const fileName = getSaveFileName();
+  const content = normalizeNewlines(editor.value);
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  savedSourceSnapshot = content;
+  updateResetVisibility();
+  showToast(t('toastSaved', fileName));
+}
+
+async function openWeftFileObject(file) {
+  if (!file) return;
+  const ok = await confirmDiscardIfDirty();
+  if (!ok) return;
+  try {
+    const text = await file.text();
+    const safeName = sanitizeFileName(file.name) || 'story.weft';
+    loadEditorBuffer(safeName, text, { custom: true });
+    showToast(t('toastOpened', safeName));
+    editor.focus();
+  } catch (err) {
+    showToast(t('toastOpenFailed', err.message));
+  }
+}
+
+newFileBtn.addEventListener('click', async () => {
+  closeAllMenus();
+  const ok = await confirmDiscardIfDirty();
+  if (!ok) return;
+  const tpl = NEW_STORY_TEMPLATES[getLang()] || NEW_STORY_TEMPLATES.en;
+  loadEditorBuffer(tpl.file, tpl.code, { custom: true });
+  showToast(t('toastNewStory'));
+  editor.focus();
+});
+
+openFileBtn.addEventListener('click', () => {
+  closeAllMenus();
+  openFileInput.click();
+});
+
+openFileInput.addEventListener('change', async () => {
+  const file = openFileInput.files?.[0];
+  openFileInput.value = '';
+  if (file) await openWeftFileObject(file);
+});
+
+saveFileBtn.addEventListener('click', () => {
+  closeAllMenus();
+  saveCurrentWeftFile();
+});
+
+// Drag-and-drop a .weft file directly onto the editor pane
+let dropDepth = 0;
+editorPane.addEventListener('dragenter', (e) => {
+  if (!e.dataTransfer?.types?.includes('Files')) return;
+  e.preventDefault();
+  dropDepth += 1;
+  editorPane.classList.add('is-drop-target');
+});
+
+editorPane.addEventListener('dragover', (e) => {
+  if (!e.dataTransfer?.types?.includes('Files')) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'copy';
+});
+
+editorPane.addEventListener('dragleave', () => {
+  if (dropDepth > 0) dropDepth -= 1;
+  if (dropDepth === 0) editorPane.classList.remove('is-drop-target');
+});
+
+editorPane.addEventListener('drop', async (e) => {
+  dropDepth = 0;
+  editorPane.classList.remove('is-drop-target');
+  const file = e.dataTransfer?.files?.[0];
+  if (!file) return;
+  e.preventDefault();
+  await openWeftFileObject(file);
+});
+
+// ============================================================================
+// Example Switcher, Reset & Draft Boot Restoration
+// ============================================================================
+function loadExample(key) {
+  const ex = getExampleVariant(key);
+  if (!ex) return;
+  loadEditorBuffer(ex.file, ex.code, { custom: false, exampleKey: key });
+}
+
+examplesMenu.addEventListener('click', async (e) => {
+  const item = e.target.closest('.example-menu-item');
+  if (!item) return;
+  const key = item.dataset.example;
+  closeAllMenus();
+  const ok = await confirmDiscardIfDirty();
+  if (!ok) return;
+  loadExample(key);
+});
+
+resetExampleBtn.addEventListener('click', async () => {
+  closeAllMenus();
+  if (!activeExampleKey || isCustomFile) return;
+  const ok = await confirmDiscardIfDirty();
+  if (!ok) return;
+  loadExample(activeExampleKey);
   showToast(t('toastRestored'));
 });
 
-// Boot with Village Quest
-loadExample('village');
+function bootPlayground() {
+  try {
+    const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+    if (raw) {
+      const draft = JSON.parse(raw);
+      if (draft && typeof draft.code === 'string' && typeof draft.fileName === 'string') {
+        const isCleanExample =
+          !draft.isCustomFile &&
+          draft.activeExampleKey &&
+          getExampleVariant(draft.activeExampleKey) &&
+          normalizeNewlines(draft.code).trimEnd() ===
+            normalizeNewlines(draft.savedSourceSnapshot || '').trimEnd();
+        if (isCleanExample) {
+          loadExample(draft.activeExampleKey);
+          return;
+        }
+        loadEditorBuffer(draft.fileName, draft.code, {
+          custom: Boolean(draft.isCustomFile),
+          exampleKey: draft.activeExampleKey || null,
+          snapshot: typeof draft.savedSourceSnapshot === 'string' ? draft.savedSourceSnapshot : draft.code,
+        });
+        return;
+      }
+    }
+  } catch {
+    // Ignore corrupt or inaccessible storage
+  }
+  loadExample('bakery');
+}
+
+bootPlayground();

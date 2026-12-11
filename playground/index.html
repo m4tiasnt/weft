@@ -35,17 +35,190 @@
 
         <div class="topbar-divider" aria-hidden="true"></div>
 
-        <label class="select-wrap" for="exampleSelect">
-          <span class="sr-only" data-i18n="exampleLabel">Example story</span>
-          <select id="exampleSelect" class="example-select">
-            <option value="village" data-i18n="exVillage">Village Quest</option>
-            <option value="manor" data-i18n="exManor">Haunted Manor</option>
-            <option value="broken" data-i18n="exBroken">Semantic Diagnostics</option>
-          </select>
-          <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M6 9l6 6 6-6" />
-          </svg>
-        </label>
+        <div class="topbar-doc-bar">
+          <!-- File Menu -->
+          <div id="fileMenuWrap" class="topbar-menu-wrap">
+            <button
+              id="fileMenuBtn"
+              type="button"
+              class="btn btn-topbar-menu"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="fileMenu"
+              data-i18n-aria="fileMenuAria"
+            >
+              <span data-i18n="fileMenuBtn">File</span>
+              <svg class="menu-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+            <div id="fileMenu" class="popover-menu hidden" role="menu" aria-labelledby="fileMenuBtn">
+              <button id="newFileBtn" type="button" class="popover-menu-item" role="menuitem">
+                <span class="popover-menu-item-main">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="12" y1="18" x2="12" y2="12" />
+                    <line x1="9" y1="15" x2="15" y2="15" />
+                  </svg>
+                  <span data-i18n="newFileBtn">New story</span>
+                </span>
+              </button>
+              <button id="openFileBtn" type="button" class="popover-menu-item" role="menuitem">
+                <span class="popover-menu-item-main">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                  </svg>
+                  <span data-i18n="openFileBtn">Open .weft…</span>
+                </span>
+                <kbd class="popover-menu-kbd" data-shortcut="mod+O">Ctrl+O</kbd>
+              </button>
+              <button id="saveFileBtn" type="button" class="popover-menu-item" role="menuitem">
+                <span class="popover-menu-item-main">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                    <polyline points="17 21 17 13 7 13 7 21" />
+                    <polyline points="7 3 7 8 15 8" />
+                  </svg>
+                  <span data-i18n="saveFileBtn">Save .weft</span>
+                </span>
+                <kbd class="popover-menu-kbd" data-shortcut="mod+S">Ctrl+S</kbd>
+              </button>
+              <button id="renameFileBtn" type="button" class="popover-menu-item" role="menuitem">
+                <span class="popover-menu-item-main">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                  </svg>
+                  <span data-i18n="renameFileBtn">Rename…</span>
+                </span>
+                <kbd class="popover-menu-kbd">F2</kbd>
+              </button>
+
+              <div id="resetMenuSep" class="popover-menu-sep hidden" role="separator"></div>
+
+              <button id="resetExampleBtn" type="button" class="popover-menu-item popover-menu-item-danger hidden" role="menuitem">
+                <span class="popover-menu-item-main">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="1 4 1 10 7 10" />
+                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+                  </svg>
+                  <span id="resetExampleLabel" data-i18n="resetMenuBtn">Reset example</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Examples Popover Menu -->
+          <div id="examplesMenuWrap" class="topbar-menu-wrap">
+            <button
+              id="examplesMenuBtn"
+              type="button"
+              class="btn btn-topbar-menu"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="examplesMenu"
+              data-i18n-aria="examplesMenuAria"
+            >
+              <span data-i18n="examplesMenuBtn">Examples</span>
+              <svg class="menu-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+            <div id="examplesMenu" class="popover-menu popover-menu-examples hidden" role="menu" aria-labelledby="examplesMenuBtn">
+              <div class="popover-menu-heading" data-i18n="examplesGroupStories">Showcase Stories</div>
+              <button type="button" class="popover-menu-item example-menu-item" role="menuitem" data-example="bakery">
+                <span class="example-menu-text">
+                  <span class="example-menu-title" data-i18n="exBakeryTitle">The Midnight Bakery</span>
+                  <span class="example-menu-desc" data-i18n="exBakeryDesc">Choices &amp; variables</span>
+                </span>
+                <svg class="example-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+              </button>
+              <button type="button" class="popover-menu-item example-menu-item" role="menuitem" data-example="orbital">
+                <span class="example-menu-text">
+                  <span class="example-menu-title" data-i18n="exOrbitalTitle">Orbital Drift</span>
+                  <span class="example-menu-desc" data-i18n="exOrbitalDesc">Inventory lists &amp; state</span>
+                </span>
+                <svg class="example-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+              </button>
+              <button type="button" class="popover-menu-item example-menu-item" role="menuitem" data-example="arena">
+                <span class="example-menu-text">
+                  <span class="example-menu-title" data-i18n="exArenaTitle">The Ashen Arena</span>
+                  <span class="example-menu-desc" data-i18n="exArenaDesc">Random rolls &amp; combat</span>
+                </span>
+                <svg class="example-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+              </button>
+              <button type="button" class="popover-menu-item example-menu-item" role="menuitem" data-example="noir">
+                <span class="example-menu-text">
+                  <span class="example-menu-title" data-i18n="exNoirTitle">Rain on Elm Pier</span>
+                  <span class="example-menu-desc" data-i18n="exNoirDesc">Free-text deduction</span>
+                </span>
+                <svg class="example-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+              </button>
+              <button type="button" class="popover-menu-item example-menu-item" role="menuitem" data-example="abyssal">
+                <span class="example-menu-text">
+                  <span class="example-menu-title" data-i18n="exAbyssalTitle">Abyssal Rig 7</span>
+                  <span class="example-menu-desc" data-i18n="exAbyssalDesc">Resource survival</span>
+                </span>
+                <svg class="example-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+              </button>
+              <button type="button" class="popover-menu-item example-menu-item" role="menuitem" data-example="court">
+                <span class="example-menu-text">
+                  <span class="example-menu-title" data-i18n="exCourtTitle">The Velvet Court</span>
+                  <span class="example-menu-desc" data-i18n="exCourtDesc">Branching intrigue</span>
+                </span>
+                <svg class="example-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+              </button>
+              <button type="button" class="popover-menu-item example-menu-item" role="menuitem" data-example="loop">
+                <span class="example-menu-text">
+                  <span class="example-menu-title" data-i18n="exLoopTitle">The 11:55 Express</span>
+                  <span class="example-menu-desc" data-i18n="exLoopDesc">Multi-loop state</span>
+                </span>
+                <svg class="example-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+              </button>
+
+              <div class="popover-menu-sep" role="separator"></div>
+              <div class="popover-menu-heading" data-i18n="examplesGroupDiag">Compiler Diagnostics</div>
+              <button type="button" class="popover-menu-item example-menu-item" role="menuitem" data-example="broken">
+                <span class="example-menu-text">
+                  <span class="example-menu-title" data-i18n="exBrokenTitle">Semantic Diagnostics</span>
+                  <span class="example-menu-desc" data-i18n="exBrokenDesc">Intentional E003 · W001–W003</span>
+                </span>
+                <svg class="example-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Editable Active Document Title -->
+          <div id="docTitleWrap" class="doc-title-wrap">
+            <button
+              id="fileLabelBtn"
+              type="button"
+              class="doc-title-btn"
+              data-tooltip="Click to rename file (F2)"
+              data-i18n-tooltip="renameTitleTip"
+            >
+              <code id="fileLabel" class="doc-title-name">midnight_bakery.weft</code>
+              <span id="dirtyDot" class="dirty-dot hidden" aria-hidden="true"></span>
+              <span id="dirtySrText" class="sr-only"></span>
+              <svg class="doc-title-edit-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+              </svg>
+            </button>
+            <input
+              id="fileRenameInput"
+              type="text"
+              class="doc-title-input hidden"
+              spellcheck="false"
+              autocomplete="off"
+              aria-label="Rename .weft file"
+              data-i18n-aria="renameInputAria"
+            />
+          </div>
+
+          <input id="openFileInput" type="file" accept=".weft,.txt,text/plain" class="sr-only" tabindex="-1" aria-hidden="true" />
+        </div>
       </div>
 
       <div class="topbar-right">
@@ -112,12 +285,41 @@
         <div class="pane-header">
           <div class="pane-header-left">
             <span class="pane-label" data-i18n="sourceLabel">Source</span>
-            <code id="fileLabel" class="file-badge">village_quest.weft</code>
-            <button id="findCodeBtn" type="button" class="btn-inline" title="Find in source (Ctrl+F)" data-i18n="findBtn" data-i18n-title="findBtnTitle">Find</button>
-            <button id="formatCodeBtn" type="button" class="btn-inline" title="Format Weft code (Shift+Alt+F)" data-i18n="formatBtn" data-i18n-title="formatBtnTitle">Format</button>
-            <button id="resetExampleBtn" type="button" class="btn-inline hidden" title="Restore original example" data-i18n="resetBtn" data-i18n-title="resetBtnTitle">Reset</button>
+            <span id="tabModeBadge" class="tab-mode-badge hidden" data-i18n="tabFocusMode">Tab moves focus</span>
           </div>
-          <span id="statsLabel" class="telemetry-meta"></span>
+          <div class="pane-header-right">
+            <span id="statsLabel" class="telemetry-meta"></span>
+            <div class="editor-tools-group" role="group" aria-label="Editor tools">
+              <button
+                id="findCodeBtn"
+                type="button"
+                class="btn btn-xs btn-editor-tool"
+                data-tooltip="Find in source (Ctrl+F)"
+                data-i18n-tooltip="findBtnTitle"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <span data-i18n="findBtn">Find</span>
+              </button>
+              <button
+                id="formatCodeBtn"
+                type="button"
+                class="btn btn-xs btn-editor-tool"
+                data-tooltip="Format Weft code (Shift+Alt+F)"
+                data-i18n-tooltip="formatBtnTitle"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="21" y1="10" x2="7" y2="10" />
+                  <line x1="21" y1="6" x2="3" y2="6" />
+                  <line x1="21" y1="14" x2="3" y2="14" />
+                  <line x1="21" y1="18" x2="7" y2="18" />
+                </svg>
+                <span data-i18n="formatBtn">Format</span>
+              </button>
+            </div>
+          </div>
         </div>
 
         <div id="editorFindBar" class="editor-find-bar hidden" role="search" aria-label="Find in source">
@@ -127,9 +329,9 @@
           </svg>
           <input id="editorFindInput" type="text" placeholder="Find in source…" data-i18n-placeholder="findPlaceholder" autocomplete="off" spellcheck="false" aria-label="Find text in source" />
           <span id="editorFindCount" class="find-count"></span>
-          <button id="editorFindPrev" type="button" class="btn btn-xs" title="Previous match (Shift+Enter)" aria-label="Previous match">↑</button>
-          <button id="editorFindNext" type="button" class="btn btn-xs" title="Next match (Enter)" aria-label="Next match">↓</button>
-          <button id="editorFindClose" type="button" class="btn btn-xs" title="Close (Esc)" aria-label="Close find bar">×</button>
+          <button id="editorFindPrev" type="button" class="btn btn-xs" title="Previous match (Shift+Enter)" data-i18n-title="findPrevTitle" aria-label="Previous match">↑</button>
+          <button id="editorFindNext" type="button" class="btn btn-xs" title="Next match (Enter)" data-i18n-title="findNextTitle" aria-label="Next match">↓</button>
+          <button id="editorFindClose" type="button" class="btn btn-xs" title="Close (Esc)" data-i18n-title="findCloseTitle" aria-label="Close find bar">×</button>
         </div>
 
         <div class="editor-shell">
@@ -381,7 +583,7 @@
               <section class="docs-section">
                 <h3 data-i18n="docsPipelineHeading">How the Pipeline Works</h3>
                 <p class="docs-note" data-i18n="docsPipelineNote">Every edit you make in the editor runs live through all stages of the compiler. Click a stage below to inspect it:</p>
-                <div class="pipeline-flow" role="list">
+                <div class="pipeline-flow">
                   <button
                     type="button"
                     class="pipeline-step pipeline-step-btn"
@@ -515,9 +717,13 @@
               <section class="docs-section">
                 <h3 data-i18n="docsShortcutsHeading">Playground Shortcuts &amp; Navigation</h3>
                 <div class="docs-grid">
-                  <div class="docs-item"><div><kbd>Ctrl</kbd> + <kbd>Enter</kbd></div><span data-i18n="docsKeyRun">Run or restart the active story</span></div>
-                  <div class="docs-item"><div><kbd>Shift</kbd> + <kbd>Alt</kbd> + <kbd>F</kbd></div><span data-i18n-html="docsKeyFormat">Auto-format <code>.weft</code> indentation</span></div>
-                  <div class="docs-item"><div><kbd>Tab</kbd></div><span data-i18n="docsKeyTab">Insert 4-space indentation in editor</span></div>
+                  <div class="docs-item"><div data-shortcut-html="mod+Enter"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></div><span data-i18n="docsKeyRun">Run or restart the active story</span></div>
+                  <div class="docs-item"><div data-shortcut-html="mod+O"><kbd>Ctrl</kbd> + <kbd>O</kbd></div><span data-i18n-html="docsKeyOpen">Open a local <code>.weft</code> file (or drag &amp; drop)</span></div>
+                  <div class="docs-item"><div data-shortcut-html="mod+S"><kbd>Ctrl</kbd> + <kbd>S</kbd></div><span data-i18n-html="docsKeySave">Save the current <code>.weft</code> source file</span></div>
+                  <div class="docs-item"><div><kbd>F2</kbd></div><span data-i18n="docsKeyRename">Rename the active file</span></div>
+                  <div class="docs-item"><div data-shortcut-html="mod+F"><kbd>Ctrl</kbd> + <kbd>F</kbd></div><span data-i18n="docsKeyFind">Find text in the source editor</span></div>
+                  <div class="docs-item"><div data-shortcut-html="Shift+Alt+F"><kbd>Shift</kbd> + <kbd>Alt</kbd> + <kbd>F</kbd></div><span data-i18n-html="docsKeyFormat">Auto-format <code>.weft</code> indentation</span></div>
+                  <div class="docs-item"><div data-shortcut-html="mod+M"><kbd>Ctrl</kbd> + <kbd>M</kbd></div><span data-i18n="docsKeyTabMode">Toggle Tab between indent and focus navigation</span></div>
                   <div class="docs-item"><strong data-i18n="docsKeyClickTitle">Click any item</strong><span data-i18n="docsKeyClickDesc">Jump to exact source line from Diagnostics, Story Graph nodes, AST locations, or Token rows</span></div>
                 </div>
               </section>
@@ -527,6 +733,19 @@
       </section>
     </main>
 
+    <dialog id="confirmDialog" class="confirm-dialog" aria-labelledby="confirmDialogTitle" aria-describedby="confirmDialogBody">
+      <div class="confirm-dialog-card">
+        <h2 id="confirmDialogTitle" class="confirm-dialog-title">Discard unsaved changes?</h2>
+        <p id="confirmDialogBody" class="confirm-dialog-body"></p>
+        <div class="confirm-dialog-actions">
+          <button id="confirmCancelBtn" type="button" class="btn btn-secondary" data-i18n="confirmCancel">Cancel</button>
+          <button id="confirmSaveBtn" type="button" class="btn btn-secondary" data-i18n="confirmSaveFirst">Save .weft first</button>
+          <button id="confirmProceedBtn" type="button" class="btn btn-danger" data-i18n="confirmDiscard">Discard</button>
+        </div>
+      </div>
+    </dialog>
+
+    <div id="srAnnounce" class="sr-only" aria-live="polite"></div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <div id="uiTooltip" class="ui-tooltip" role="tooltip" aria-hidden="true"></div>
 

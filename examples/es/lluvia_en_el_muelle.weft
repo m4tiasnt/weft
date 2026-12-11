@@ -1,0 +1,120 @@
+// Lluvia en el Muelle
+
+story LluviaEnElMuelle {
+    scene MuelleCuatro {
+        set pistas = [];
+        set libro_leido = false;
+        set vigilante_interrogado = false;
+        set abrigo_revisado = false;
+
+        show "02:10, MUELLE SUR. Las lámparas de sodio tiñen el agua del puerto de un amarillo oxidado.";
+        show "El jefe de muelle Arturo Salgado desapareció tras la llegada del carguero de las 23:00. Su oficina quedó sin llave.";
+        show "Tres personas se quedaron tarde en el Muelle 4: Clara (administrativa), Bruno (sereno) y Vargas (corredor naviero).";
+        goto Investigacion;
+    }
+
+    scene Investigacion {
+        set total_pistas = len(pistas);
+        show "";
+        show "[Muelle Sur] Pistas anotadas ({total_pistas}): {pistas}";
+
+        choice "Seguir un rastro:" {
+            "Revisar el libro de carga mojado en la oficina de Salgado" -> LibroOficina;
+            "Hablar con Bruno, el sereno nocturno, junto a la grúa" -> Vigilante;
+            "Revisar el impermeable colgado en la sala de descanso" -> SalaDescanso;
+            "Salir bajo los reflectores y señalar al culpable" if total_pistas >= 2 -> Acusacion;
+        }
+    }
+
+    scene LibroOficina {
+        show "La lluvia entró por una celosía rota y corrió la tinta de la última hoja del registro.";
+        show "Aún se lee una línea bajo el papel carbón rasgado: \"MANIFIESTO #409 — PRECINTO ROTO POR EL CORREDOR.\"";
+        show "En el margen, Salgado garabateó y subrayó una sola palabra: ANCLA.";
+
+        if not libro_leido {
+            set libro_leido = true;
+            add "manifiesto 409" to pistas;
+            add "clave al margen: ancla" to pistas;
+        }
+        goto Investigacion;
+    }
+
+    scene Vigilante {
+        show "Bruno enciende un cigarrillo húmedo bajo la grúa. Tiene las botas secas: no salió de la casilla en toda la noche.";
+        show "\"Oí discutir a Salgado cerca de las 23:30\", murmura. \"Con Clara no era; ella tomó la lancha de las 23:15.\"";
+        show "\"Alguien metió un sedán negro al muelle con las luces apagadas. Se le cayó un gemelo de plata junto al bolardo.\"";
+
+        if not vigilante_interrogado {
+            set vigilante_interrogado = true;
+            add "coartada de clara" to pistas;
+            add "gemelo de plata" to pistas;
+        }
+        goto Investigacion;
+    }
+
+    scene SalaDescanso {
+        show "El impermeable de Salgado todavía huele a salitre. En el bolsillo izquierdo hay una llave de latón.";
+        show "La chapa dice: GALPÓN 7 — NAVIERA VARGAS. El puño derecho del abrigo está arrancado de cuajo.";
+
+        if not abrigo_revisado {
+            set abrigo_revisado = true;
+            add "chapa galpon 7" to pistas;
+        }
+        goto Investigacion;
+    }
+
+    scene Acusacion {
+        show "Haces pasar a la patrulla portuaria hasta el portón. La lluvia golpea el ala de tu sombrero.";
+        ask sospechoso "¿Quién está detrás de la desaparición de Salgado? (Escribe un nombre: Clara, Bruno o Vargas)";
+        set nombre_limpio = lower(sospechoso);
+        set nombre_alto = upper(sospechoso);
+
+        show "Señalas entre la bruma: \"¡{nombre_alto}!\"";
+
+        if nombre_limpio has "vargas" {
+            goto ConfrontarVargas;
+        } else if nombre_limpio has "clara" or nombre_limpio has "bruno" {
+            goto SospechosoEquivocado;
+        } else {
+            show "El sargento frunce el ceño. \"Ese nombre no figura en la planilla del muelle. Concéntrese, detective.\"";
+            goto Acusacion;
+        }
+    }
+
+    scene ConfrontarVargas {
+        show "Vargas sale desde detrás del sedán negro con una sonrisa demasiado tranquila; en el puño de la camisa le falta un gemelo de plata.";
+        show "\"Buena intuición, detective\", ironiza. \"Pero sin la clave que Salgado puso en la bóveda, no tiene nada.\"";
+        ask clave "Escribe la palabra subrayada en el libro de Salgado (o pulsa Enter para improvisar):";
+        set clave_limpia = lower(clave);
+
+        if clave_limpia has "ancla" and libro_leido {
+            goto CasoCerrado;
+        } else {
+            goto CasoDebil;
+        }
+    }
+
+    scene CasoCerrado {
+        show "A Vargas se le borra la sonrisa de golpe. La patrulla abre el Galpón 7 con la clave ANCLA y encuentra a Salgado atado tras los cajones, golpeado pero vivo.";
+        show "Con el Manifiesto #409, el gemelo de plata y la clave de la bóveda, el fiscal tiene el caso servido en bandeja.";
+        show "Te subes el cuello del abrigo y te alejas del Muelle Sur antes de que lleguen los fotógrafos.";
+        show "--- Final: Caso Cerrado ---";
+        end;
+    }
+
+    scene CasoDebil {
+        show "Sostienes el engaño con temple mostrando el gemelo y el manifiesto. Vargas duda el instante justo para que la patrulla revise su baúl.";
+        show "Encuentran los sellos de aduana de Salgado: alcanza para retenerlo esta noche, aunque sus abogados caerán al alba.";
+        show "Salgado aparece al amanecer dos muelles más allá. Desprolijo, pero el puerto vuelve a respirar.";
+        show "--- Final: Retenido Hasta el Alba ---";
+        end;
+    }
+
+    scene SospechosoEquivocado {
+        show "La patrulla detiene a la persona equivocada mientras un sedán negro se escabulle entre la niebla por la barrera del puerto.";
+        show "A la mañana siguiente el Galpón 7 amanece vacío y te sacan de la ronda portuaria.";
+        show "La lluvia sigue cayendo sobre el Muelle Sur, borrando las últimas marcas de neumáticos.";
+        show "--- Final: Rastro Perdido ---";
+        end;
+    }
+}

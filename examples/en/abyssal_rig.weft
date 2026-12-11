@@ -1,0 +1,159 @@
+// Abyssal Rig 7
+
+story AbyssalRig {
+    scene Blackout {
+        set day = 1;
+        set oxygen = 70;
+        set hull = 75;
+        set power = 60;
+        set beacon_synced = false;
+        set vent_tapped = false;
+
+        show "HADAL TRENCH — DEPTH 3,800 METERS. RIG 7 THERMAL OUTPOST.";
+        show "An underwater landslide severed the surface tether. Rescue sub Aurelia is 4 days out.";
+        show "Bulkheads groan under 380 atmospheres of dark water. Every watt has a price.";
+        goto CommandDeck;
+    }
+
+    scene CommandDeck {
+        if oxygen <= 0 or hull <= 0 {
+            goto Crushed;
+        }
+        if day > 4 {
+            goto RescueArrival;
+        }
+
+        show "";
+        show "=== Day {day} of 4 | Oxygen: {oxygen}% | Hull: {hull}% | Power: {power}% ===";
+        if power <= 20 {
+            show "Warning: Emergency LEDs only. Scrubbers are running slow.";
+        } else if hull <= 35 {
+            show "Warning: Hairline fractures weeping cold brine in Sector B.";
+        } else {
+            show "Systems humming in low-draw mode. Sonar pings echo off canyon walls.";
+        }
+
+        choice "Assign today's shift:" {
+            "Run O2 scrubbers at full draw (+25% Oxygen, -20% Power)" if power >= 20 -> {
+                set oxygen = oxygen + 25;
+                set power = power - 20;
+                show "Fans roar to life. Crisp, metallic air floods the crew deck.";
+                goto NightEvent;
+            }
+            "Weld pressure ribs in Sector B (+20% Hull, -15% Oxygen, -10% Power)" if power >= 10 -> {
+                set hull = hull + 20;
+                set oxygen = oxygen - 15;
+                set power = power - 10;
+                show "Arc-welders flare blue in the cold mist. The groaning settles to a dull thrum.";
+                goto NightEvent;
+            }
+            "Tap the hydrothermal vent outside Airlock 2 (+35% Power, -15% Hull)" if not vent_tapped -> {
+                set vent_tapped = true;
+                set power = power + 35;
+                set hull = hull - 15;
+                show "Superheated mineral water slams the intake turbine. Batteries surge, though the outer seal blisters.";
+                goto NightEvent;
+            }
+            "Calibrate the acoustic rescue transponder (-15% Power, locks rescue coordinates)" if not beacon_synced and power >= 15 -> {
+                set beacon_synced = true;
+                set power = power - 15;
+                show "A clean sonar chirp cuts upward through three miles of black ocean.";
+                goto NightEvent;
+            }
+            "Conserve air in thermal sleeping bags (-5% Oxygen, +10% Power trickle)" -> {
+                set oxygen = oxygen - 5;
+                set power = power + 10;
+                show "You shut down the deck lights and let the backup fuel cell trickle-charge.";
+                goto NightEvent;
+            }
+        }
+    }
+
+    scene NightEvent {
+        set oxygen = oxygen - 15;
+        if day == 2 {
+            goto Tremor;
+        } else if day == 3 {
+            goto BiolumDrift;
+        } else {
+            set day = day + 1;
+            goto CommandDeck;
+        }
+    }
+
+    scene Tremor {
+        show "03:00 — An aftershock rolls along the trench floor. Loose wrenches rattle across the grate.";
+        if vent_tapped {
+            set hull = hull - 15;
+            show "Your blistered thermal intake takes the brunt—hull drops 15%!";
+        } else {
+            set hull = hull - 10;
+            show "The outer frame shudders and sheds 10% integrity, but every seal holds.";
+        }
+        set day = day + 1;
+        goto CommandDeck;
+    }
+
+    scene BiolumDrift {
+        show "Day 3 night — Pale cyan siphonophores drift past the viewport, drawn to the rig's warmth.";
+        choice "How do you handle the swarm?" {
+            "Pulse the floodlights to scatter them (-10% Power, keeps intakes clear)" if power >= 10 -> {
+                set power = power - 10;
+                show "The swarm peels away into the abyss. Cooling intakes stay clean.";
+                set day = day + 1;
+                goto CommandDeck;
+            }
+            "Leave lights off and watch in silence (saves power, clogs scrubber filter: -10% Oxygen)" -> {
+                set oxygen = oxygen - 10;
+                show "Blue ribbons swirl inches from the glass—haunting, quiet, and costly on the intake filter.";
+                set day = day + 1;
+                goto CommandDeck;
+            }
+        }
+    }
+
+    scene RescueArrival {
+        show "";
+        show "Day 5 — A double-tone sonar ping rings against the outer hull. Rescue sub Aurelia is overhead.";
+
+        if beacon_synced and hull >= 50 and oxygen >= 25 {
+            goto CleanExtraction;
+        } else if beacon_synced {
+            goto EmergencyDock;
+        } else {
+            goto SurfaceBlind;
+        }
+    }
+
+    scene CleanExtraction {
+        show "Aurelia locks straight onto your acoustic transponder and docks on the first pass.";
+        show "You step into the warm transfer lock with {oxygen}% oxygen and {hull}% hull still on the board.";
+        show "The rig stays intact for salvage crews. Clean work under impossible pressure.";
+        show "--- Ending: Clean Extraction ---";
+        end;
+    }
+
+    scene EmergencyDock {
+        show "Your beacon guides Aurelia through the silt just as Rig 7's outer ribs buckle behind you.";
+        show "You blow the transfer hatch, scramble aboard, and watch the outpost's lights vanish below.";
+        show "Battered, coughing cold air, but alive at {oxygen}% O2.";
+        show "--- Ending: Last-Second Transfer ---";
+        end;
+    }
+
+    scene SurfaceBlind {
+        show "Without a synced transponder, Aurelia sweeps two kilometers north—too far to hear your hull knocks.";
+        show "You blow the emergency ballast tanks on the escape sphere and shoot upward through crushing black.";
+        show "Three brutal hours later, you bob under grey daylight as a patrol chopper banks toward your flare.";
+        show "--- Ending: Ballast Gamble ---";
+        end;
+    }
+
+    scene Crushed {
+        show "";
+        show "A sharp crack echoes down Sector B as the last gauge drops to zero.";
+        show "The trench is patient, cold, and completely dark. Rig 7 goes silent.";
+        show "--- Ending: Claimed by the Trench ---";
+        end;
+    }
+}

@@ -1,0 +1,139 @@
+// La Corte de Terciopelo
+
+story CorteTerciopelo {
+    scene SalonBanquete {
+        set corona = 1;
+        set gremio = 1;
+        set susurros = 0;
+        set clausula = "ninguna";
+
+        show "LUZ DE VELAS SOBRE EL MÁRMOL. El Tratado de Sal y Plata se firmará antes de la medianoche.";
+        show "Como enviado principal, tres poderes miden cada palabra que dices: la Corona, el Gremio Mercante y la Red de Susurros.";
+        show "Cada promesa de esta noche tendrá su cobro en el brindis final.";
+        goto PrimeraAudiencia;
+    }
+
+    scene PrimeraAudiencia {
+        show "";
+        show "El canciller Valerio te intercepta junto al tapiz de los Siete Puertos.";
+        show "\"El Gremio pretende bajar a la mitad los aranceles portuarios\", murmura. \"Niégate, y la Corona sabrá premiar tu lealtad.\"";
+
+        choice "¿Qué le respondes al canciller?" {
+            "Prometer que defenderás los aranceles reales (+2 Corona, -1 Gremio)" -> {
+                set corona = corona + 2;
+                set gremio = gremio - 1;
+                set clausula = "arancel_real";
+                show "Valerio relaja apenas los hombros. \"La Reina no olvida a quienes defienden su palabra.\"";
+                goto GaleriaGremio;
+            }
+            "Sostener que un comercio más ágil llenará antes las arcas (+1 Corona, +1 Gremio)" -> {
+                set corona = corona + 1;
+                set gremio = gremio + 1;
+                set clausula = "comercio_conjunto";
+                show "Valerio golpea despacio su anillo de sello. \"Buena salida... si logras convencer a ambas mesas.\"";
+                goto GaleriaGremio;
+            }
+            "No mostrar tu juego y apartarte hacia el balcón (+2 Susurros)" -> {
+                set susurros = susurros + 2;
+                set clausula = "sin_compromiso";
+                show "Respondes con una cortesía vaga. Detrás de una cortina de terciopelo, alguien vestido de gris toma nota.";
+                goto GaleriaGremio;
+            }
+        }
+    }
+
+    scene GaleriaGremio {
+        show "";
+        show "En la galería vidriada, la síndica Helena desliza un libro contable sellado sobre la baranda.";
+        show "\"Dos barcos reales metieron contrabando por nuestros muelles el invierno pasado\", susurra. \"Respalda nuestra carta, o lo leo ante toda la corte.\"";
+
+        choice "Responder a la síndica Helena:" {
+            "Respaldar la carta de puerto libre del Gremio (+2 Gremio, -1 Corona)" -> {
+                set gremio = gremio + 2;
+                set corona = corona - 1;
+                show "Helena guarda el libro con un gesto seco. \"Por fin un enviado que sabe hacer cuentas.\"";
+                goto BalconSusurros;
+            }
+            "Proponer enterrar el libro a cambio de un consejo portuario conjunto (+1 Gremio, +1 Corona)" if clausula == "comercio_conjunto" -> {
+                set gremio = gremio + 1;
+                set corona = corona + 1;
+                show "Helena se detiene, sorprendida por la coherencia de tu oferta anterior. \"Un consejo conjunto... arriesgado, pero te escucho.\"";
+                goto BalconSusurros;
+            }
+            "Comprar el nombre de su informante en vez de pelear el libro (+2 Susurros)" -> {
+                set susurros = susurros + 2;
+                show "Ofreces el sueldo de un escribano y una clave cifrada. Helena sonríe apenas: respeta a un buen negociador.";
+                goto BalconSusurros;
+            }
+        }
+    }
+
+    scene BalconSusurros {
+        show "";
+        show "La nieve cae despacio sobre la terraza de piedra. Un mensajero enmascarado de la Red de Susurros te espera apoyado en el muro.";
+        show "\"Ni Valerio ni Helena saben que la flota del norte ya zarpó\", dice en voz baja.";
+        show "\"Danos un lugar en la cláusula de vigilancia del tratado, y nadie lo sabrá hasta primavera.\"";
+
+        choice "Última jugada antes de las campanadas:" {
+            "Conceder a los Susurros la vigilancia silenciosa (+2 Susurros, -1 Corona)" -> {
+                set susurros = susurros + 2;
+                set corona = corona - 1;
+                goto BrindisMedianoche;
+            }
+            "Avisar en privado a la Reina sobre la flota del norte (+2 Corona)" -> {
+                set corona = corona + 2;
+                goto BrindisMedianoche;
+            }
+            "Filtrar el movimiento de la flota al Gremio para forzar un acuerdo parejo (+2 Gremio)" -> {
+                set gremio = gremio + 2;
+                goto BrindisMedianoche;
+            }
+        }
+    }
+
+    scene BrindisMedianoche {
+        show "";
+        show "Suena la medianoche. La cera caliente cae sobre el pergamino mientras el salón queda en silencio.";
+        show "[Posición — Corona: {corona} | Gremio: {gremio} | Susurros: {susurros}]";
+
+        if corona >= 3 and gremio >= 3 {
+            goto AcuerdoEquilibrado;
+        } else if susurros >= 4 {
+            goto SoberanoSombras;
+        } else if corona >= gremio {
+            goto TronoDeHierro;
+        } else {
+            goto CartaDorada;
+        }
+    }
+
+    scene AcuerdoEquilibrado {
+        show "Tanto Valerio como Helena estampan sus sellos lado a lado sobre el acta del consejo conjunto.";
+        show "Ninguno se llevó todo; ninguno sale humillado. Por primera vez en diez años, los puertos abren en paz.";
+        show "Tu nombre queda grabado en el preámbulo como artífice del acuerdo.";
+        show "--- Final: El Acuerdo Equilibrado ---";
+        end;
+    }
+
+    scene SoberanoSombras {
+        show "El pergamino firmado a medianoche parece común frente a la corte que aplaude.";
+        show "Solo tres personas en el salón reparan en la Cláusula 9: un asiento discreto que no responde ni al trono ni al sindicato.";
+        show "Al amanecer, todos los mensajeros de la capital pasan primero por tu puerta.";
+        show "--- Final: Señor de los Susurros ---";
+        end;
+    }
+
+    scene TronoDeHierro {
+        show "La Reina alza su copa y los aranceles siguen firmes. Los mercaderes protestan en voz baja, pero la armada real domina las rutas.";
+        show "Valerio prende la garza de plata del Consejo Privado en tu solapa antes de que se consuman las velas.";
+        show "--- Final: Mano de la Corona ---";
+        end;
+    }
+
+    scene CartaDorada {
+        show "Los estandartes del Gremio se despliegan en el puerto antes del alba. Las campanas de comercio libre repican en siete bahías.";
+        show "La Corona te cierra sus puertas, pero Helena te nombra presidente de la Bolsa Marítima.";
+        show "--- Final: La Carta Dorada ---";
+        end;
+    }
+}

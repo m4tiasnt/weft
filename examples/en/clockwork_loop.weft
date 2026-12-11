@@ -1,0 +1,204 @@
+// The 11:55 Express
+
+story ClockworkLoop {
+    scene PlatformZero {
+        set loop = 1;
+        set notes = [];
+        set pocket = [];
+        set conductor_trust = 0;
+        set brake_unlocked = false;
+
+        show "23:55. THE NIGHT EXPRESS TO VALE CROSSING.";
+        show "Steam curls around brass lanterns. Five minutes from now, at midnight, the bridge ahead collapses.";
+        show "You know this because you have already woken up in Seat 4B with the taste of ozone on your tongue.";
+        goto CarriageFour;
+    }
+
+    scene CarriageFour {
+        set minutes_left = 5;
+        set pocket = [];
+        set brake_unlocked = false;
+        set knowledge_count = len(notes);
+
+        show "";
+        show "==================================================";
+        show "LOOP #{loop} — 23:55 ({minutes_left} min to midnight)";
+        show "Memory notes ({knowledge_count}): {notes}";
+        show "==================================================";
+        show "The compartment lamp flickers. Across from you, a violinist tunes a silent string; outside, rain streaks the dark glass.";
+        goto Corridor;
+    }
+
+    scene Corridor {
+        if minutes_left <= 0 {
+            goto MidnightCrash;
+        }
+
+        show "";
+        show "[Corridor — {minutes_left} min left | Pocket: {pocket}]";
+        choice "Where do you move?" {
+            "Dining Car (talk to the violinist & inspect the tea cart)" -> DiningCar;
+            "Baggage Car (locked brass trunk & conductor's coat)" -> BaggageCar;
+            "Engine Cab (confront the engineer & emergency brake)" -> EngineCab;
+            "Pull the emergency cord right here in the corridor" -> BlindCord;
+        }
+    }
+
+    scene DiningCar {
+        set minutes_left = minutes_left - 1;
+        show "Crystal glasses chime against each other as the train picks up speed.";
+        show "The violinist looks up, eyes sharp. \"You're pale, friend. Have we met before?\"";
+
+        choice "In the Dining Car:" {
+            "Quote the melody she was humming on a previous loop" if notes has "melody" -> {
+                show "Her bow freezes mid-air. \"Nobody knows that air except my brother—the bridge signalman.\"";
+                show "\"He told me the sabotaged relay uses override code: MERIDIAN. Stop the train!\"";
+                if not (notes has "code: meridian") {
+                    add "code: meridian" to notes;
+                }
+                goto Corridor;
+            }
+            "Listen closely to her humming and check the telegraph slip on the tea cart" -> {
+                show "She hums a haunting three-bar waltz. Beside the sugar bowl lies a crumpled telegraph: \"VALE BRIDGE PIN REMOVED AT 23:40.\"";
+                if not (notes has "melody") {
+                    add "melody" to notes;
+                }
+                if not (notes has "sabotage proof") {
+                    add "sabotage proof" to notes;
+                }
+                goto Corridor;
+            }
+            "Slip the brass dining-key off the unattended steward's tray" if not (pocket has "brass key") -> {
+                add "brass key" to pocket;
+                show "You palm the small brass key without clinking a spoon.";
+                goto Corridor;
+            }
+            "Head back to the corridor" -> Corridor;
+        }
+    }
+
+    scene BaggageCar {
+        set minutes_left = minutes_left - 1;
+        show "Trunks groan against leather straps. The conductor is sorting mail pouches under a swinging bulb.";
+
+        choice "In the Baggage Car:" {
+            "Show him the sabotage telegraph" if notes has "sabotage proof" -> {
+                set conductor_trust = conductor_trust + 1;
+                show "His jaw tightens as he reads the slip. \"My God. Take my master passkey—the engineer won't open the cab otherwise.\"";
+                if not (pocket has "cab passkey") {
+                    add "cab passkey" to pocket;
+                }
+                goto Corridor;
+            }
+            "Unlock the sealed brass trunk with the dining key" if pocket has "brass key" and not (pocket has "flare gun") -> {
+                add "flare gun" to pocket;
+                show "Inside the velvet lining rests a signal flare gun with one crimson shell.";
+                if not (notes has "flare location") {
+                    add "flare location" to notes;
+                }
+                goto Corridor;
+            }
+            "Search the mail sacks quickly (chance to find a spare passkey)" if not (pocket has "cab passkey") -> {
+                set luck = random(1, 6);
+                if luck >= 4 {
+                    add "cab passkey" to pocket;
+                    show "Lucky draw ({luck}/6): Your fingers snag a spare cab passkey clipped to a pouch!";
+                } else {
+                    show "No luck ({luck}/6): Only wax-sealed parcels and timetables. A precious minute slips away.";
+                }
+                goto Corridor;
+            }
+            "Return to the corridor" -> Corridor;
+        }
+    }
+
+    scene EngineCab {
+        set minutes_left = minutes_left - 1;
+        show "Heat blasts from the firebox. Beyond the wet windshield, the iron arches of Vale Bridge loom out of the storm.";
+
+        if not (pocket has "cab passkey") {
+            show "The steel cab door is bolted from inside. You hammer on the glass, but the throttle roar swallows your voice.";
+            goto Corridor;
+        }
+
+        show "You unlock the steel cab door! The engineer spins around, stunned, hand hovering over the pressure regulator.";
+        show "Beside the gauges sits the magnetic brake lock—requiring a verbal override code.";
+
+        choice "Inside the Engine Cab:" {
+            "Enter the magnetic brake override code" if not brake_unlocked -> BrakeOverride;
+            "Fire the crimson flare out the cab window to warn the bridge watch" if pocket has "flare gun" -> FlareEnding;
+            "Wrestle the throttle shut by brute force" -> BruteStop;
+        }
+    }
+
+    scene BrakeOverride {
+        ask code "Speak the magnetic brake override code (or press Enter to step back):";
+        set clean_code = lower(code);
+
+        if clean_code has "meridian" {
+            set brake_unlocked = true;
+            goto TrueEnding;
+        } else {
+            show "The brass dial flashes RED. Wrong code—the wheels scream faster toward the ravine!";
+            goto Corridor;
+        }
+    }
+
+    scene BlindCord {
+        show "You yank the braided emergency cord. Air hisses—then nothing. The valve was bled dry before departure.";
+        show "Seconds bleed away as the whistle wails into the rain.";
+        set minutes_left = 0;
+        goto MidnightCrash;
+    }
+
+    scene MidnightCrash {
+        show "";
+        show "00:00. Iron shrieks. The rails drop away into white lightning—and then a sharp snap of ozone pulls you backward.";
+        if loop >= 4 {
+            goto BrokenClock;
+        }
+        set loop = loop + 1;
+        show "You gasp awake in Seat 4B. Your pockets are empty, yet every detail you learned stays burned in your mind.";
+        goto CarriageFour;
+    }
+
+    scene TrueEnding {
+        show "";
+        show "MERIDIAN! The magnetic lock clicks open. You slam the lever down with both hands.";
+        show "Sparks paint the storm white as the Express grinds to a halt—six feet before the collapsed span of Vale Bridge.";
+        show "The clock strikes 00:01. No ozone. No reset. On loop #{loop}, the night finally moves forward.";
+        show "Passengers spill onto the gravel, and the violinist meets your eyes from the platform, quietly smiling.";
+        if conductor_trust >= 1 {
+            show "The conductor claps your shoulder: \"You saved every soul on this manifest.\"";
+        }
+        show "--- Ending: 00:01 (Loop Broken) ---";
+        end;
+    }
+
+    scene FlareEnding {
+        show "";
+        show "You lean into the rain and fire the crimson flare high over the gorge.";
+        show "The bridge signalman sees the red star and throws the emergency siding switch just in time.";
+        show "The Express screeches onto the gravel spur, tilting wildly before shuddering to a stop—battered, whole, alive on loop #{loop}.";
+        show "--- Ending: Crimson Siding ---";
+        end;
+    }
+
+    scene BruteStop {
+        show "";
+        show "You slam the steam cut-off and yank the manual sand-brakes. The boiler vents scalding white vapor.";
+        show "The locomotive derails onto the muddy embankment fifty yards short of the bridge—bruised ribs, shattered lanterns, zero casualties.";
+        show "When the rain cools your forehead, the station clock reads 00:02. You broke the night the hard way.";
+        show "--- Ending: Iron & Mud ---";
+        end;
+    }
+
+    scene BrokenClock {
+        show "";
+        show "On the fourth midnight, the pocket watch in your coat cracks down the center.";
+        show "The loop refuses to catch you again—instead, time folds sideways, depositing you alone on Platform Zero at 23:54.";
+        show "The Express pulls away without you, its tail-lamp fading into the storm.";
+        show "--- Ending: Left on Platform Zero ---";
+        end;
+    }
+}

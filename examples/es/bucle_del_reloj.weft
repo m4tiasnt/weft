@@ -1,0 +1,204 @@
+// El Expreso de las 23:55
+
+story BucleDelReloj {
+    scene AndenCero {
+        set bucle = 1;
+        set notas = [];
+        set bolsillo = [];
+        set confianza_revisor = 0;
+        set freno_desbloqueado = false;
+
+        show "23:55. EL EXPRESO NOCTURNO RUMBO A PASO DEL VALLE.";
+        show "El vapor envuelve los faroles de bronce. En cinco minutos, a medianoche, el puente de adelante se vendrá abajo.";
+        show "Lo sabes porque ya despertaste antes en el Asiento 4B con sabor metálico a ozono en la boca.";
+        goto VagonCuatro;
+    }
+
+    scene VagonCuatro {
+        set minutos = 5;
+        set bolsillo = [];
+        set freno_desbloqueado = false;
+        set total_notas = len(notas);
+
+        show "";
+        show "==================================================";
+        show "BUCLE #{bucle} — 23:55 ({minutos} min para medianoche)";
+        show "Recuerdos anotados ({total_notas}): {notas}";
+        show "==================================================";
+        show "La lámpara del compartimiento parpadea. Frente a ti, una violinista afina una cuerda en silencio; afuera, la lluvia golpea la ventanilla.";
+        goto Pasillo;
+    }
+
+    scene Pasillo {
+        if minutos <= 0 {
+            goto ChoqueMedianoche;
+        }
+
+        show "";
+        show "[Pasillo — {minutos} min restantes | Bolsillo: {bolsillo}]";
+        choice "¿Hacia qué vagón vas?" {
+            "Vagón Comedor (hablar con la violinista y revisar el carrito de té)" -> VagonComedor;
+            "Vagón de Equipaje (baúl de bronce y abrigo del revisor)" -> VagonEquipaje;
+            "Cabina de la Locomotora (encarar al maquinista y el freno magnético)" -> CabinaMotor;
+            "Tirar del freno de emergencia aquí mismo en el pasillo" -> CuerdaVacia;
+        }
+    }
+
+    scene VagonComedor {
+        set minutos = minutos - 1;
+        show "Las copas tintinean sobre las mesas mientras el tren toma velocidad.";
+        show "La violinista levanta la mirada, intrigada. \"Estás pálido. ¿Nos conocemos de algún lado?\"";
+
+        choice "En el Vagón Comedor:" {
+            "Tararear el vals que le escuchaste en un bucle anterior" if notas has "melodia" -> {
+                show "Su arco queda suspendido en el aire. \"Nadie conoce esa melodía salvo mi hermano, el señalero del puente.\"";
+                show "\"Me avisó que el relé saboteado usa la clave de desbloqueo: MERIDIANO. ¡Detén el tren!\"";
+                if not (notas has "clave: meridiano") {
+                    add "clave: meridiano" to notas;
+                }
+                goto Pasillo;
+            }
+            "Escuchar su tarareo y revisar el telegrama del carrito de té" -> {
+                show "Tararea un vals inquietante de tres compases. Junto a la azucarera hay un telegrama arrugado: \"PERNO DEL PUENTE RETIRADO A LAS 23:40.\"";
+                if not (notas has "melodia") {
+                    add "melodia" to notas;
+                }
+                if not (notas has "prueba de sabotaje") {
+                    add "prueba de sabotaje" to notas;
+                }
+                goto Pasillo;
+            }
+            "Tomar la llave de bronce de la bandeja descuidada del camarero" if not (bolsillo has "llave de bronce") -> {
+                add "llave de bronce" to bolsillo;
+                show "Guardas la pequeña llave de bronce sin hacer ruido.";
+                goto Pasillo;
+            }
+            "Volver al pasillo" -> Pasillo;
+        }
+    }
+
+    scene VagonEquipaje {
+        set minutos = minutos - 1;
+        show "Los baúles crujen contra las correas de cuero. El revisor ordena sacas de correo bajo una bombilla que se balancea.";
+
+        choice "En el Vagón de Equipaje:" {
+            "Mostrarle el telegrama del sabotaje" if notas has "prueba de sabotaje" -> {
+                set confianza_revisor = confianza_revisor + 1;
+                show "Se queda helado al leer el papel. \"Dios mío. Toma mi llave maestra; el maquinista no abrirá la cabina sin ella.\"";
+                if not (bolsillo has "llave de cabina") {
+                    add "llave de cabina" to bolsillo;
+                }
+                goto Pasillo;
+            }
+            "Abrir el baúl sellado de bronce con la llave del comedor" if bolsillo has "llave de bronce" and not (bolsillo has "pistola de bengalas") -> {
+                add "pistola de bengalas" to bolsillo;
+                show "Sobre el forro de terciopelo descansa una pistola de bengalas con un cartucho rojo.";
+                if not (notas has "ubicacion bengala") {
+                    add "ubicacion bengala" to notas;
+                }
+                goto Pasillo;
+            }
+            "Revisar rápido las sacas de correo (azar para hallar una llave de repuesto)" if not (bolsillo has "llave de cabina") -> {
+                set suerte = random(1, 6);
+                if suerte >= 4 {
+                    add "llave de cabina" to bolsillo;
+                    show "¡Qué suerte ({suerte}/6): encuentras una llave de cabina enganchada en una saca!";
+                } else {
+                    show "Sin suerte ({suerte}/6): solo paquetes lacrados y horarios viejos. Pierdes un minuto valioso.";
+                }
+                goto Pasillo;
+            }
+            "Volver al pasillo" -> Pasillo;
+        }
+    }
+
+    scene CabinaMotor {
+        set minutos = minutos - 1;
+        show "El calor golpea desde la caldera. Tras el vidrio mojado, los arcos de hierro del Puente del Valle surgen de la tormenta.";
+
+        if not (bolsillo has "llave de cabina") {
+            show "La puerta de acero está trabada por dentro. Golpeas el cristal, pero el rugido del vapor tapa tu voz.";
+            goto Pasillo;
+        }
+
+        show "¡Abres la puerta de acero! El maquinista gira atónito con la mano sobre el regulador.";
+        show "Junto a los manómetros está el seguro del freno magnético, que pide una clave de voz.";
+
+        choice "Dentro de la Cabina:" {
+            "Ingresar la clave de desbloqueo del freno magnético" if not freno_desbloqueado -> AnulacionFreno;
+            "Disparar la bengala roja por la ventanilla para avisar al señalero" if bolsillo has "pistola de bengalas" -> FinalBengala;
+            "Cortar el vapor y frenar a la fuerza" -> ParadaBruta;
+        }
+    }
+
+    scene AnulacionFreno {
+        ask codigo "Pronuncia la clave de desbloqueo del freno magnético (o pulsa Enter para volver):";
+        set codigo_limpio = lower(codigo);
+
+        if codigo_limpio has "meridiano" {
+            set freno_desbloqueado = true;
+            goto FinalVerdadero;
+        } else {
+            show "El tablero parpadea en ROJO. ¡Clave incorrecta — el tren corre todavía más rápido hacia el barranco!";
+            goto Pasillo;
+        }
+    }
+
+    scene CuerdaVacia {
+        show "Tiras con toda tu fuerza de la cuerda trenzada. Solo escapa un hilo de aire: vaciaron la válvula antes de salir.";
+        show "Los segundos se esfuman mientras el silbato aúlla bajo la lluvia.";
+        set minutos = 0;
+        goto ChoqueMedianoche;
+    }
+
+    scene ChoqueMedianoche {
+        show "";
+        show "00:00. El hierro chirría. Las vías desaparecen bajo un relámpago blanco y un chasquido de ozono te arrastra hacia atrás.";
+        if bucle >= 4 {
+            goto RelojRoto;
+        }
+        set bucle = bucle + 1;
+        show "Despiertas jadeando en el Asiento 4B. Tus bolsillos vuelven a estar vacíos, pero cada detalle que descubriste sigue intacto en tu memoria.";
+        goto VagonCuatro;
+    }
+
+    scene FinalVerdadero {
+        show "";
+        show "¡MERIDIANO! El seguro magnético se libera con un golpe seco. Bajas la palanca con ambas manos.";
+        show "Las chispas iluminan la tormenta mientras el Expreso frena a dos metros del tramo derrumbado del Puente del Valle.";
+        show "El reloj marca las 00:01. Sin ozono. Sin reinicio. En el bucle #{bucle}, la noche por fin avanza.";
+        show "Los pasajeros bajan a la grava y la violinista cruza tu mirada desde el andén con una sonrisa serena.";
+        if confianza_revisor >= 1 {
+            show "El revisor te apoya la mano en el hombro: \"Salvaste a todos los que viajaban en este tren.\"";
+        }
+        show "--- Final: 00:01 (Bucle Roto) ---";
+        end;
+    }
+
+    scene FinalBengala {
+        show "";
+        show "Te asomas a la lluvia y disparas la bengala roja sobre el barranco.";
+        show "El señalero ve el destello y acciona el cambio de vía justo a tiempo.";
+        show "El Expreso chirría hacia el desvío de grava y frena entre sacudones, entero y a salvo en el bucle #{bucle}.";
+        show "--- Final: Desvío de Emergencia ---";
+        end;
+    }
+
+    scene ParadaBruta {
+        show "";
+        show "Cierras el paso de vapor de golpe y accionas los frenos de arena. La caldera escupe una nube hirviente.";
+        show "La locomotora descarrila sobre el terraplén embarrado cincuenta metros antes del puente: golpes, vidrios rotos y ni una sola víctima.";
+        show "Cuando la lluvia te refresca la cara, el reloj marca las 00:02. Detuviste la medianoche a la fuerza.";
+        show "--- Final: Hierro y Barro ---";
+        end;
+    }
+
+    scene RelojRoto {
+        show "";
+        show "En la cuarta medianoche, el reloj de bolsillo en tu abrigo se parte al medio.";
+        show "El bucle deja de atraparte: el tiempo se tuerce y te deposita solo en el Andén Cero a las 23:54.";
+        show "El Expreso parte sin ti, y su luz trasera se pierde en la tormenta.";
+        show "--- Final: Abandonado en el Andén Cero ---";
+        end;
+    }
+}

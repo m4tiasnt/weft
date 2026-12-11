@@ -1,0 +1,130 @@
+// The Ashen Arena
+
+story AshenArena {
+    scene PitGate {
+        set hp = 32;
+        set stamina = 12;
+        set warden_hp = 38;
+        set round = 1;
+        set stance = "balanced";
+        set phase_two = false;
+
+        show "Cinder drifts across the basalt pit. Above the rim, three hundred masked spectators lean forward.";
+        show "Across the ash stands the Iron Warden—halberd resting on one notched shoulder, visor welded shut.";
+        show "Win, and your exile is annulled. Fall, and the ash keeps your name.";
+        goto CombatRound;
+    }
+
+    scene CombatRound {
+        if warden_hp <= 0 {
+            goto Victory;
+        }
+        if hp <= 0 {
+            goto Defeat;
+        }
+
+        if warden_hp <= 16 and not phase_two {
+            set phase_two = true;
+            show "";
+            show "The Warden cracks his breastplate vent. Orange furnace-light spills across the ash—he fights faster now.";
+        }
+
+        set guard_bonus = 0;
+        set is_heavy_turn = round % 3;
+
+        show "";
+        show "=== Round {round} | You: {hp} HP, {stamina} Stamina | Warden: {warden_hp} HP ===";
+        if is_heavy_turn == 0 {
+            show "Telegraph: The Warden plants his boot and draws the halberd wide for a crushing sweep!";
+        } else {
+            show "Telegraph: The Warden circles low, probing with quick iron thrusts.";
+        }
+
+        choice "Choose your combat action:" {
+            "Quick Slash (low stamina, steady damage)" -> {
+                set stance = "quick";
+                set dmg = random(5, 9);
+                set warden_hp = warden_hp - dmg;
+                set stamina = stamina + 1;
+                show "You dart inside his reach and score a clean cut for {dmg} damage.";
+                goto WardenTurn;
+            }
+            "Breaker Thrust (costs 4 stamina, heavy damage)" if stamina >= 4 -> {
+                set stance = "heavy";
+                set stamina = stamina - 4;
+                set dmg = random(10, 15);
+                set warden_hp = warden_hp - dmg;
+                show "You drive your shoulder behind the blade—sparks shriek off iron for {dmg} damage!";
+                goto WardenTurn;
+            }
+            "Iron Parry & Breathe (+4 stamina, halves incoming hit)" -> {
+                set stance = "guard";
+                set stamina = stamina + 4;
+                set guard_bonus = 1;
+                show "You angle your steel across your ribs, catching your breath as ash swirls.";
+                goto WardenTurn;
+            }
+            "Yield the blade and kneel before the crowd" if round >= 3 -> CrowdMercy;
+        }
+    }
+
+    scene WardenTurn {
+        if warden_hp <= 0 {
+            goto Victory;
+        }
+
+        set base_hit = random(4, 8);
+        if round % 3 == 0 {
+            set base_hit = base_hit + 5;
+        }
+        if phase_two {
+            set base_hit = base_hit + 2;
+        }
+
+        if guard_bonus == 1 {
+            set taken = base_hit / 2;
+            set counter = random(2, 4);
+            set warden_hp = warden_hp - counter;
+            show "Your parry turns the halberd aside! You take {taken} damage and riposte for {counter}.";
+        } else {
+            set taken = base_hit;
+            if stance == "heavy" {
+                set taken = taken + 2;
+                show "Overextended from your thrust, you eat the Warden's blow for {taken} damage!";
+            } else {
+                show "Iron grazes your side—you take {taken} damage.";
+            }
+        }
+
+        set delta = -taken;
+        set hp = hp + delta;
+        set round = round + 1;
+        goto CombatRound;
+    }
+
+    scene Victory {
+        show "";
+        show "The halberd clatters into the ash. The Iron Warden drops to one knee, furnace-vent guttering out.";
+        show "For a full heartbeat the amphitheater is silent—then iron coins rain onto the basalt.";
+        show "You stand with {hp} HP left after {round} rounds. The gatekeeper unbars the upper arch.";
+        show "--- Ending: Name Reclaimed ---";
+        end;
+    }
+
+    scene CrowdMercy {
+        show "";
+        show "You plant your blade point-down and drop to one knee before the Warden's final arc.";
+        show "The halberd halts an inch from your collarbone. Above, a woman in scarlet turns her thumb upward.";
+        show "You leave the pit without your title, alive with {hp} HP and a second chance in the outer wards.";
+        show "--- Ending: The Scarlet Thumb ---";
+        end;
+    }
+
+    scene Defeat {
+        show "";
+        show "Your knees fold into the warm ash. The stadium torches smear into a single orange ring.";
+        show "The Warden steps back and salutes with the butt of his halberd before darkness closes in.";
+        show "--- Ending: Claimed by the Ash ---";
+        end;
+    }
+}

@@ -1,0 +1,130 @@
+// La Arena de Ceniza
+
+story ArenaCeniza {
+    scene PuertaFoso {
+        set vida = 32;
+        set vigor = 12;
+        set vida_guardian = 38;
+        set asalto = 1;
+        set postura = "equilibrada";
+        set fase_dos = false;
+
+        show "La ceniza flota sobre el foso de basalto. En las gradas, trescientos espectadores enmascarados se inclinan hacia adelante.";
+        show "Al otro lado aguarda el Guardián de Hierro, con la alabarda apoyada sobre la hombrera mellada y la visera soldada.";
+        show "Si vences, te devuelven tu nombre. Si caes, la ceniza se lo queda.";
+        goto AsaltoCombate;
+    }
+
+    scene AsaltoCombate {
+        if vida_guardian <= 0 {
+            goto Victoria;
+        }
+        if vida <= 0 {
+            goto Derrota;
+        }
+
+        if vida_guardian <= 16 and not fase_dos {
+            set fase_dos = true;
+            show "";
+            show "El Guardián abre la rejilla de su pecho. Un resplandor de fragua ilumina la ceniza: sus golpes serán más feroces.";
+        }
+
+        set bono_guardia = 0;
+        set turno_pesado = asalto % 3;
+
+        show "";
+        show "=== Asalto {asalto} | Tú: {vida} Vida, {vigor} Vigor | Guardián: {vida_guardian} Vida ===";
+        if turno_pesado == 0 {
+            show "Movimiento: ¡El Guardián afirma el paso y abre la alabarda para un barrido brutal!";
+        } else {
+            show "Movimiento: El Guardián rodea agazapado, midiendo tu distancia con estocadas cortas.";
+        }
+
+        choice "Elige tu maniobra:" {
+            "Corte Rápido (sin gasto de vigor, daño parejo)" -> {
+                set postura = "rapida";
+                set dano = random(5, 9);
+                set vida_guardian = vida_guardian - dano;
+                set vigor = vigor + 1;
+                show "Te cuelas en su guardia y abres un corte seco por {dano} de daño.";
+                goto TurnoGuardian;
+            }
+            "Golpe Demoledor (cuesta 4 de vigor, daño alto)" if vigor >= 4 -> {
+                set postura = "pesada";
+                set vigor = vigor - 4;
+                set dano = random(10, 15);
+                set vida_guardian = vida_guardian - dano;
+                show "¡Cargas todo el cuerpo tras la espada y arrancas chispas del hierro por {dano} de daño!";
+                goto TurnoGuardian;
+            }
+            "Guardia Firme y Respiro (+4 de vigor, reduce el golpe a la mitad)" -> {
+                set postura = "guardia";
+                set vigor = vigor + 4;
+                set bono_guardia = 1;
+                show "Cruzas la hoja frente al pecho y tomas aire mientras la ceniza gira a tu alrededor.";
+                goto TurnoGuardian;
+            }
+            "Clavar la espada y pedir clemencia a las gradas" if asalto >= 3 -> ClemenciaGrada;
+        }
+    }
+
+    scene TurnoGuardian {
+        if vida_guardian <= 0 {
+            goto Victoria;
+        }
+
+        set golpe_base = random(4, 8);
+        if asalto % 3 == 0 {
+            set golpe_base = golpe_base + 5;
+        }
+        if fase_dos {
+            set golpe_base = golpe_base + 2;
+        }
+
+        if bono_guardia == 1 {
+            set recibido = golpe_base / 2;
+            set contra = random(2, 4);
+            set vida_guardian = vida_guardian - contra;
+            show "¡Desvías la alabarda al límite! Recibes {recibido} de daño y respondes con {contra}.";
+        } else {
+            set recibido = golpe_base;
+            if postura == "pesada" {
+                set recibido = recibido + 2;
+                show "¡Quedas expuesto tras la embestida y encajas el golpe del Guardián por {recibido} de daño!";
+            } else {
+                show "El hierro te roza el costado y te quita {recibido} de vida.";
+            }
+        }
+
+        set cambio = -recibido;
+        set vida = vida + cambio;
+        set asalto = asalto + 1;
+        goto AsaltoCombate;
+    }
+
+    scene Victoria {
+        show "";
+        show "La alabarda cae con un estruendo sordo. El Guardián de Hierro hinca una rodilla mientras su fragua se apaga.";
+        show "El anfiteatro guarda un segundo de silencio absoluto; después llueven monedas de hierro sobre el basalto.";
+        show "Sigues en pie con {vida} de vida tras {asalto} asaltos. El carcelero abre la reja superior.";
+        show "--- Final: Honor Recuperado ---";
+        end;
+    }
+
+    scene ClemenciaGrada {
+        show "";
+        show "Clavas la espada en la ceniza y doblas la rodilla antes del último envión del Guardián.";
+        show "El filo se detiene a dos dedos de tu garganta. En el palco, una mujer vestida de escarlata levanta el pulgar.";
+        show "Sales del foso sin tu título, pero vivo con {vida} de vida y una segunda oportunidad fuera de los muros.";
+        show "--- Final: Clemencia Escarlata ---";
+        end;
+    }
+
+    scene Derrota {
+        show "";
+        show "Las piernas te fallan sobre la ceniza tibia. Las antorchas de las gradas se borronean en un solo anillo naranja.";
+        show "El Guardián da un paso atrás y golpea el suelo con el asta antes de que todo se vuelva oscuro.";
+        show "--- Final: Vencido en la Ceniza ---";
+        end;
+    }
+}

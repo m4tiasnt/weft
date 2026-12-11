@@ -1,0 +1,139 @@
+// The Velvet Court
+
+story VelvetCourt {
+    scene BanquetHall {
+        set crown = 1;
+        set guild = 1;
+        set whisper = 0;
+        set treaty_clause = "none";
+
+        show "CANDLELIGHT ON MARBLE. The Treaty of Salt & Silver will be signed before midnight.";
+        show "As Chief Envoy, three powers watch every word you speak: the Queen's Crown, the Merchant Guild, and the Whisper Network.";
+        show "Every promise you make tonight will come due at the final toast.";
+        goto FirstAudience;
+    }
+
+    scene FirstAudience {
+        show "";
+        show "Arch-Steward Valen intercepts you near the tapestry of the Seven Harbors.";
+        show "\"The Guild wants port tariffs cut in half,\" he murmurs. \"Refuse them, and the Crown rewards loyalty.\"";
+
+        choice "How do you answer the Arch-Steward?" {
+            "Pledge to protect the Crown's tariffs (+2 Crown, -1 Guild)" -> {
+                set crown = crown + 2;
+                set guild = guild - 1;
+                set treaty_clause = "crown_tariff";
+                show "Valen's posture loosens a fraction. \"The Queen remembers who holds the line.\"";
+                goto GuildGallery;
+            }
+            "Argue that cheaper trade fills the treasury faster (+1 Crown, +1 Guild)" -> {
+                set crown = crown + 1;
+                set guild = guild + 1;
+                set treaty_clause = "shared_trade";
+                show "Valen taps his signet ring. \"Clever framing—if you can sell it to both tables.\"";
+                goto GuildGallery;
+            }
+            "Keep your cards hidden and slip toward the balcony (+2 Whisper)" -> {
+                set whisper = whisper + 2;
+                set treaty_clause = "uncommitted";
+                show "You offer a polite non-answer. Behind a velvet curtain, someone in grey notes your silence.";
+                goto GuildGallery;
+            }
+        }
+    }
+
+    scene GuildGallery {
+        show "";
+        show "In the glass gallery, Syndic Orla slides a sealed ledger across the balustrade.";
+        show "\"Two royal ships ran contraband past our docks last winter,\" she whispers. \"Back our charter, or I read this aloud.\"";
+
+        choice "Respond to Syndic Orla:" {
+            "Back the Guild's free-port charter (+2 Guild, -1 Crown)" -> {
+                set guild = guild + 2;
+                set crown = crown - 1;
+                show "Orla pockets the ledger with a crisp nod. \"Finally, an envoy who understands math.\"";
+                goto WhisperBalcony;
+            }
+            "Offer to bury the ledger in exchange for a joint port council (+1 Guild, +1 Crown)" if treaty_clause == "shared_trade" -> {
+                set guild = guild + 1;
+                set crown = crown + 1;
+                show "Orla pauses, surprised by the consistency of your earlier offer. \"A joint council... bold. I'll listen.\"";
+                goto WhisperBalcony;
+            }
+            "Buy the ledger's source name instead of fighting it (+2 Whisper)" -> {
+                set whisper = whisper + 2;
+                show "You name a clerk's salary and a cipher key. Orla smiles thinly—she respects a broker.";
+                goto WhisperBalcony;
+            }
+        }
+    }
+
+    scene WhisperBalcony {
+        show "";
+        show "Snow drifts across the stone terrace. A masked courier from the Whisper Network leans over the rail.";
+        show "\"Neither Valen nor Orla knows the northern fleet already weighed anchor,\" the courier says.";
+        show "\"Give us a seat in the treaty's oversight clause, and we keep that secret until spring.\"";
+
+        choice "Final move before the midnight bells:" {
+            "Grant the Whispers quiet oversight (+2 Whisper, -1 Crown)" -> {
+                set whisper = whisper + 2;
+                set crown = crown - 1;
+                goto MidnightToast;
+            }
+            "Warn the Queen privately about the northern fleet (+2 Crown)" -> {
+                set crown = crown + 2;
+                goto MidnightToast;
+            }
+            "Leak the fleet movement to the Guild so they force a balanced pact (+2 Guild)" -> {
+                set guild = guild + 2;
+                goto MidnightToast;
+            }
+        }
+    }
+
+    scene MidnightToast {
+        show "";
+        show "Midnight strikes. Wax melts onto parchment as the hall falls silent.";
+        show "[Standing — Crown: {crown} | Guild: {guild} | Whispers: {whisper}]";
+
+        if crown >= 3 and guild >= 3 {
+            goto BalancedAccord;
+        } else if whisper >= 4 {
+            goto ShadowBroker;
+        } else if crown >= guild {
+            goto IronThrone;
+        } else {
+            goto GoldenCharter;
+        }
+    }
+
+    scene BalancedAccord {
+        show "Both Valen and Orla press their seals side by side onto the joint council charter.";
+        show "Neither side got everything; neither side leaves humiliated. For the first time in a decade, the harbors open in peace.";
+        show "Your name is carved into the treaty's preamble as Architect of the Accord.";
+        show "--- Ending: The Balanced Accord ---";
+        end;
+    }
+
+    scene ShadowBroker {
+        show "The parchment signed at midnight looks ordinary to the cheering court.";
+        show "Only three people in the room notice Clause 9—the silent oversight seat that answers to no throne and no syndicate.";
+        show "By dawn, every courier in the capital brings their sealed letters to your door first.";
+        show "--- Ending: Sovereign of Whispers ---";
+        end;
+    }
+
+    scene IronThrone {
+        show "The Queen raises her goblet, and the tariffs hold. Guild ships grumble, but the royal navy controls every lane.";
+        show "Valen pins the silver heron of the Privy Council to your lapel before the candles burn down.";
+        show "--- Ending: Hand of the Crown ---";
+        end;
+    }
+
+    scene GoldenCharter {
+        show "The Guild banners unfurl along the quay before sunrise. Free-port bells ring across seven harbors.";
+        show "The Crown cools toward you, yet Syndic Orla names you Chairman of the Maritime Exchange.";
+        show "--- Ending: The Golden Charter ---";
+        end;
+    }
+}

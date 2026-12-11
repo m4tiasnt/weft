@@ -1,0 +1,100 @@
+// La Panadería de Medianoche
+
+story PanaderiaMedianoche {
+    scene CalleLluviosa {
+        set eleccion = "nada";
+        set calidez = 0;
+
+        show "00:17. La lluvia repiquetea sobre el toldo de un local angosto que jurarías no haber visto nunca.";
+        show "Un aroma a cardamomo y mantequilla tostada se escapa por la banderola entreabierta.";
+        show "Detrás del vidrio cuelga una pizarra escrita con tiza: ABIERTO HASTA LAS DOS. NO SE ACEPTA DINERO.";
+        ask visitante "La panadera levanta la vista desde un mostrador enharinado. \"¿A qué nombre va el café?\"";
+
+        if visitante == "" {
+            set visitante = "Viajero";
+        }
+
+        show "\"Buenas noches, {visitante}\", dice, y desliza hacia ti una taza humeante de loza gastada.";
+        show "\"Aquí se paga con una verdad que hoy preferiste callar.\"";
+        goto Mostrador;
+    }
+
+    scene Mostrador {
+        show "Tres bandejas humean bajo lámparas de latón: brioche de miel tostada, tarta de higo oscuro y pan de masa madre.";
+        choice "¿Qué vas a pedir?" {
+            "Un brioche de miel tostada (tibio, con la corteza todavía crujiente)" -> {
+                set eleccion = "brioche de miel tostada";
+                set calidez = calidez + 2;
+                goto Confesion;
+            }
+            "Una tarta de higo oscuro (intensa, con un toque amargo)" -> {
+                set eleccion = "tarta de higo oscuro";
+                set calidez = calidez + 1;
+                goto Confesion;
+            }
+            "Solo el café negro, mientras miras llover" -> {
+                set eleccion = "café negro";
+                goto Confesion;
+            }
+        }
+    }
+
+    scene Confesion {
+        if eleccion == "café negro" {
+            show "Rodeas la taza de café negro con las manos. Al fondo, el horno cruje suavemente al enfriarse.";
+        } else {
+            show "Das un sorbo al café mientras la panadera apoya tu {eleccion} en un platito. Al fondo, el horno cruje al enfriarse.";
+        }
+        show "Ella apoya los codos en el mostrador y espera, sin apuro y sin juzgar.";
+
+        choice "¿Qué eliges contarle?" {
+            "\"Rechacé un trabajo que quería porque me dio miedo no estar a la altura.\"" -> {
+                set calidez = calidez + 2;
+                goto RespuestaPanadera;
+            }
+            "\"Me crucé con un viejo amigo en el tren y fingí no verlo.\"" -> {
+                set calidez = calidez + 1;
+                goto RespuestaPanadera;
+            }
+            "No decir nada; solo apoyar un boleto de tren arrugado sobre el mostrador." -> SalidaSilenciosa;
+        }
+    }
+
+    scene RespuestaPanadera {
+        show "Escucha en silencio y después espolvorea harina de centeno sobre una hogaza tibia.";
+
+        if calidez >= 4 {
+            show "\"Animarse siempre cuesta al principio, {visitante}, pero después se vuelve más fácil\", sonríe.";
+            show "Envuelve otra porción de {eleccion} en papel madera y la ata con un cordel.";
+            goto CaminataAlba;
+        } else {
+            show "\"Casi todas las puertas siguen abiertas más tiempo del que uno cree, {visitante}\", dice en voz baja.";
+            show "Te vuelve a llenar la taza justo antes de que el farol de la esquina parpadee en ámbar.";
+            goto TranviaNocturno;
+        }
+    }
+
+    scene CaminataAlba {
+        show "Al empujar la puerta, la lluvia ya se volvió una llovizna mansa.";
+        show "El paquete sigue tibio contra tu abrigo: un pequeño alivio que da gusto llevar a casa.";
+        show "Sacas el teléfono y empiezas a escribir el mensaje que postergaste toda la semana.";
+        show "--- Final: Pan para el Camino ---";
+        end;
+    }
+
+    scene TranviaNocturno {
+        show "Sales a la vereda mojada justo cuando el último tranvía dobla la esquina con un chirrido metálico.";
+        show "Al darte vuelta, la campanilla no suena y la pizarra ya dice CERRADO.";
+        show "Aun así, el sabor de tu {eleccion} te acompaña todo el viaje de vuelta, más liviano que al entrar.";
+        show "--- Final: El Último Tranvía ---";
+        end;
+    }
+
+    scene SalidaSilenciosa {
+        show "La panadera observa el boleto doblado, asiente despacio y lo apoya junto a la caja.";
+        show "\"Está bien, {visitante}. Hay cosas que necesitan otra noche para poder decirse.\"";
+        show "Afuera, la lluvia cae pareja y serena mientras sigues tu camino en la oscuridad.";
+        show "--- Final: Cuenta Pendiente ---";
+        end;
+    }
+}

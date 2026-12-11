@@ -1,0 +1,120 @@
+// Rain on Elm Pier
+
+story RainOnElm {
+    scene PierFour {
+        set clues = [];
+        set ledger_read = false;
+        set watchman_talked = false;
+        set coat_checked = false;
+
+        show "02:10, ELM PIER. Sodium lamps paint the harbor water the color of old brass.";
+        show "Dockmaster Arthur Hollis vanished after the 23:00 freighter docked. His office door was unlocked.";
+        show "Three people stayed late on Pier 4: Clara (clerk), Bruno (watchman), and Vance (ship broker).";
+        goto Investigation;
+    }
+
+    scene Investigation {
+        set clue_count = len(clues);
+        show "";
+        show "[Elm Pier] Clues logged ({clue_count}): {clues}";
+
+        choice "Follow a lead:" {
+            "Inspect the wet shipping ledger in Hollis's office" -> OfficeLedger;
+            "Question Bruno the night watchman by the crane" -> Watchman;
+            "Search the raincoat hanging on the breakroom hook" -> Breakroom;
+            "Step into the spotlight and name the culprit" if clue_count >= 2 -> Accusation;
+        }
+    }
+
+    scene OfficeLedger {
+        show "Rain blew through a cracked louver, smearing the last page of Hollis's cargo log.";
+        show "One line survives under a torn carbon copy: \"MANIFEST #409 — SEAL BROKEN BY BROKER.\"";
+        show "In the margin, Hollis scribbled a single underlined word: ANCHOR.";
+
+        if not ledger_read {
+            set ledger_read = true;
+            add "manifest 409" to clues;
+            add "margin word: anchor" to clues;
+        }
+        goto Investigation;
+    }
+
+    scene Watchman {
+        show "Bruno lights a damp cigarette under the gantry. His boots are bone-dry—he never left the shelter.";
+        show "\"I heard Hollis shouting around 23:30,\" he mutters. \"Not at Clara—she caught the 23:15 ferry.\"";
+        show "\"Someone drove a black sedan onto the pier with its headlights off. Left a silver cufflink by the bollard.\"";
+
+        if not watchman_talked {
+            set watchman_talked = true;
+            add "clara ferry alibi" to clues;
+            add "silver cufflink" to clues;
+        }
+        goto Investigation;
+    }
+
+    scene Breakroom {
+        show "Hollis's oilskin coat still smells of brine. Inside the left pocket sits a brass locker key.";
+        show "Stamped on the key tag: SLIP 7 — VANCE IMPORT CO. The right cuff of the coat is torn clean off.";
+
+        if not coat_checked {
+            set coat_checked = true;
+            add "slip 7 tag" to clues;
+        }
+        goto Investigation;
+    }
+
+    scene Accusation {
+        show "You call the harbor patrol to the gate. Rain ticks against your fedora brim.";
+        ask suspect "Who is behind Hollis's disappearance? (Type a name: Clara, Bruno, or Vance)";
+        set clean_suspect = lower(suspect);
+        set loud_suspect = upper(suspect);
+
+        show "You point through the mist: \"{loud_suspect}!\"";
+
+        if clean_suspect has "vance" {
+            goto ConfrontVance;
+        } else if clean_suspect has "clara" or clean_suspect has "bruno" {
+            goto WrongSuspect;
+        } else {
+            show "The patrol sergeant squints at you. \"That's nobody on the pier manifest. Focus, detective.\"";
+            goto Accusation;
+        }
+    }
+
+    scene ConfrontVance {
+        show "Vance steps out from beside a black sedan, smiling too smoothly—one French cuff missing its silver link.";
+        show "\"Wild guess, detective,\" he purrs. \"Unless you know the code word Hollis used to lock the vault.\"";
+        ask keyword "Enter the underlined word from Hollis's ledger (or press Enter to bluff):";
+        set clean_key = lower(keyword);
+
+        if clean_key has "anchor" and ledger_read {
+            goto IroncladCase;
+        } else {
+            goto ThinCase;
+        }
+    }
+
+    scene IroncladCase {
+        show "Vance's smile snaps shut. Patrol opens Slip 7 using the code ANCHOR and finds Hollis tied behind crates—bruised, alive.";
+        show "Between Manifest #409, the cufflink, and the vault code, the DA won't even break a sweat.";
+        show "You turn up your collar and walk off Elm Pier before the press vans arrive.";
+        show "--- Ending: Open and Shut ---";
+        end;
+    }
+
+    scene ThinCase {
+        show "You bluff hard, waving the cufflink and the manifest. Vance hesitates just long enough for patrol to check his trunk.";
+        show "They find Hollis's ledger stamps—enough to hold Vance overnight, though his lawyers will be screaming by sunrise.";
+        show "Hollis is found two docks over at dawn. Messy, incomplete, but the pier breathes again.";
+        show "--- Ending: Held Until Dawn ---";
+        end;
+    }
+
+    scene WrongSuspect {
+        show "Patrol detains the wrong person while a black sedan slips quietly past the fog-choked tollgate.";
+        show "By morning, Slip 7 is emptied out and the harbor master pulls you off the waterfront beat.";
+        show "The rain keeps falling on Elm Pier, washing away the last tire tracks.";
+        show "--- Ending: Cold Trail ---";
+        end;
+    }
+}

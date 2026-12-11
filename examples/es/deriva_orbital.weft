@@ -1,0 +1,150 @@
+// Deriva Orbital
+
+story DerivaOrbital {
+    scene EsclusaCentral {
+        set inventario = [];
+        set casco_sellado = false;
+        set baliza_activa = false;
+        set capsula_cargada = false;
+
+        show "ESTACIÓN ORBITAL ALBATROS-9 — ALTITUD 412 KM, EN DESCENSO.";
+        show "Las luces rojas de emergencia laten a lo largo del corredor central. Un micrometeorito perforó el Sector C.";
+        show "Al fondo espera la cápsula de escape, pero su batería de combustible está seca y el transpondedor sigue mudo.";
+        goto CorredorCentral;
+    }
+
+    scene CorredorCentral {
+        set carga = len(inventario);
+        show "";
+        show "[Corredor Central] Inventario ({carga}): {inventario}";
+        if casco_sellado {
+            show "Presión interna: ESTABLE. Las mamparas zumban sin pérdidas.";
+        } else {
+            show "Presión interna: EN CAÍDA. Un silbido helado llega desde Ingeniería.";
+        }
+
+        choice "¿Hacia dónde avanzas por las barandas?" {
+            "Ingeniería (tableros echando chispas)" -> Ingenieria;
+            "Enfermería y casillero de emergencia" -> Enfermeria;
+            "Cúpula de Comunicaciones (mirador agrietado)" -> CupulaComms;
+            "Muelle de la Cápsula de Escape" -> MuelleCapsula;
+        }
+    }
+
+    scene Ingenieria {
+        show "Gotas de refrigerante flotan como mercurio alrededor de la turbina.";
+        if not casco_sellado {
+            show "Una perforación del tamaño de un pulgar silba hacia el vacío junto al tablero eléctrico.";
+        } else {
+            show "El sello de espuma resiste firme contra la negrura del exterior.";
+        }
+
+        choice "En Ingeniería:" {
+            "Sellar la fisura del casco con la espuma reparadora" if inventario has "espuma reparadora" and not casco_sellado -> {
+                remove "espuma reparadora" from inventario;
+                set casco_sellado = true;
+                show "La espuma se expande y fragua al instante. El silbido cesa y sientes cómo se estabiliza la presión.";
+                goto Ingenieria;
+            }
+            "Desmontar la batería de combustible de reserva" if not (inventario has "bateria de combustible") and not capsula_cargada -> {
+                if casco_sellado {
+                    add "bateria de combustible" to inventario;
+                    show "Ya sin corriente de aire, aflojas los pernos y aseguras la batería en tu cinturón.";
+                } else {
+                    show "La succión de la fisura te arranca la llave de las manos: imposible trabajar sin sellar el casco.";
+                }
+                goto Ingenieria;
+            }
+            "Tomar la palanca magnética del soporte" if not (inventario has "palanca") -> {
+                add "palanca" to inventario;
+                show "Sujetas la palanca metálica. Nada mejor para hacer fuerza en gravedad cero.";
+                goto Ingenieria;
+            }
+            "Volver al Corredor Central" -> CorredorCentral;
+        }
+    }
+
+    scene Enfermeria {
+        show "Frascos de vidrio derivan despacio tras una red de contención. El armario rojo de emergencia está trabado.";
+
+        choice "Registrar la Enfermería:" {
+            "Forzar el armario trabado con la palanca" if inventario has "palanca" and not (inventario has "espuma reparadora") and not casco_sellado -> {
+                add "espuma reparadora" to inventario;
+                add "tarjeta de comando" to inventario;
+                show "El cierre salta con un chasquido. Adentro encuentras espuma reparadora y la tarjeta de comando del capitán.";
+                goto Enfermeria;
+            }
+            "Intentar abrir el armario a mano limpia" if not (inventario has "palanca") and not (inventario has "espuma reparadora") and not casco_sellado -> {
+                show "Afirmas las botas y tiras con fuerza, pero el acero deformado no cede sin una palanca.";
+                goto Enfermeria;
+            }
+            "Rescatar el módulo de radio de la bandeja técnica" if not (inventario has "modulo de radio") and not baliza_activa -> {
+                add "modulo de radio" to inventario;
+                show "Guardas el módulo de radio intacto en tu bolsillo térmico.";
+                goto Enfermeria;
+            }
+            "Volver al Corredor Central" -> CorredorCentral;
+        }
+    }
+
+    scene CupulaComms {
+        show "La Tierra gira despacio allá abajo: un arco azul intenso coronado de nubes iluminadas.";
+        show "La consola de auxilio parpadea en ÁMBAR: FALTA MÓDULO DE RADIO.";
+
+        choice "Operar la consola:" {
+            "Colocar el módulo de radio en la baliza de auxilio" if inventario has "modulo de radio" and not baliza_activa -> {
+                remove "modulo de radio" from inventario;
+                set baliza_activa = true;
+                show "La pantalla cambia a VERDE. Una señal SOS constante empieza a barrer las frecuencias de rescate.";
+                goto CupulaComms;
+            }
+            "Volver al Corredor Central" -> CorredorCentral;
+        }
+    }
+
+    scene MuelleCapsula {
+        show "La cápsula individual brilla en su anclaje metálico.";
+        if capsula_cargada {
+            show "Batería de combustible: CONECTADA.";
+        } else {
+            show "Batería de combustible: VACÍA.";
+        }
+
+        choice "Preparar la evacuación:" {
+            "Instalar la batería de combustible de reserva" if inventario has "bateria de combustible" and not capsula_cargada -> {
+                remove "bateria de combustible" from inventario;
+                set capsula_cargada = true;
+                show "Los condensadores zumban al encenderse. Propulsores al 100%.";
+                goto MuelleCapsula;
+            }
+            "Pasar la tarjeta de comando y despegar con la baliza activa" if capsula_cargada and inventario has "tarjeta de comando" and baliza_activa -> RescateLimpio;
+            "Pasar la tarjeta de comando y despegar a ciegas (sin baliza)" if capsula_cargada and inventario has "tarjeta de comando" and not baliza_activa -> ReentradaCiega;
+            "Quedarte a bordo y aguardar al equipo de rescate" if casco_sellado and baliza_activa and not capsula_cargada -> ResistirEstacion;
+            "Volver al Corredor Central" -> CorredorCentral;
+        }
+    }
+
+    scene RescateLimpio {
+        show "Los pernos explosivos se sueltan. Albatros-9 se achica hasta volverse una chispa plateada tras la ventanilla.";
+        show "Diez minutos después del descenso, un buque de recuperación fija tu señal verde.";
+        show "Caes dentro de la zona prevista con la bitácora completa y ni un solo rasguño.";
+        show "--- Final: Rescate Impecable ---";
+        end;
+    }
+
+    scene ReentradaCiega {
+        show "La cápsula se desprende y hunde la proa en las capas altas de la atmósfera.";
+        show "El plasma envuelve el casco en un fulgor naranja. Sin baliza, nadie sabe en qué punto del océano caerás.";
+        show "El paracaídas se abre sobre un Pacífico desierto: vivo, flotando, a la espera de algún carguero en el horizonte.";
+        show "--- Final: A la Deriva en el Pacífico ---";
+        end;
+    }
+
+    scene ResistirEstacion {
+        show "Con el casco sellado y el SOS latiendo sin pausas, te aseguras en el arnés de la cúpula.";
+        show "Cuatro horas más tarde, un remolcador orbital iguala el giro y se acopla al anillo de Albatros-9.";
+        show "Salvaste tu vida y también la estación; en tierra hablarán de ese arreglo durante años.";
+        show "--- Final: Guardián de Albatros-9 ---";
+        end;
+    }
+}

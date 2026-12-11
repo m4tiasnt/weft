@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { parse, runStory, RuntimeError } from '../src/index.js';
+import { parse, analyze, runStory, RuntimeError } from '../src/index.js';
 
 function createMockIO(answers = []) {
   const queue = [...answers];
@@ -19,34 +19,88 @@ function createMockIO(answers = []) {
 }
 
 describe('Weft interpreter', () => {
-  it('runs a full scripted playthrough of village_quest.weft to Victory', async () => {
-    const src = fs.readFileSync(new URL('../examples/village_quest.weft', import.meta.url), 'utf8');
+  it('validates all 14 bilingual showcase stories with zero errors and zero warnings', () => {
+    for (const dir of ['en', 'es']) {
+      const folderUrl = new URL(`../examples/${dir}/`, import.meta.url);
+      const files = fs.readdirSync(folderUrl).filter((f) => f.endsWith('.weft'));
+      assert.equal(files.length, 7, `Expected 7 stories in examples/${dir}/`);
+      for (const file of files) {
+        const src = fs.readFileSync(new URL(file, folderUrl), 'utf8');
+        const { ast, errors } = parse(src);
+        assert.equal(errors.length, 0, `${dir}/${file} had syntax errors`);
+        const report = analyze(ast);
+        assert.equal(report.errors.length, 0, `${dir}/${file} had semantic errors`);
+        assert.equal(report.warnings.length, 0, `${dir}/${file} had semantic warnings`);
+      }
+    }
+  });
+
+  it('runs a full scripted playthrough of orbital_drift.weft to CleanRescue', async () => {
+    const src = fs.readFileSync(
+      new URL('../examples/en/orbital_drift.weft', import.meta.url),
+      'utf8'
+    );
     const { ast, errors } = parse(src);
     assert.equal(errors.length, 0);
 
-    // Path: Hero "Ada" -> Blacksmith (3) -> buy sword (1) -> Forest (2) -> Victory (+50g = 53g)
-    const { io, output, scenes } = createMockIO(['Ada', '3', '1', '2']);
+    // Path:
+    // Spine -> Engineering (1) -> Grab prybar (2) -> Back (2)
+    // -> MedLab (2) -> Force locker (1) -> Radio crystal (1) -> Back (1)
+    // -> Engineering (1) -> Seal breach (1) -> Unlatch fuel cell (1) -> Back (1)
+    // -> CommsCupola (3) -> Slot crystal (1) -> Back (1)
+    // -> PodDock (4) -> Insert fuel cell (1) -> Launch with beacon (1) -> CleanRescue
+    const { io, output, scenes } = createMockIO([
+      '1', '2', '2',
+      '2', '1', '1', '1',
+      '1', '1', '1', '1',
+      '3', '1', '1',
+      '4', '1', '1',
+    ]);
     const result = await runStory(ast, io);
 
-    assert.deepEqual(scenes, ['Intro', 'Square', 'Blacksmith', 'Square', 'Forest', 'Victory']);
-    assert.equal(result.variables.hero, 'Ada');
-    assert.deepEqual(result.variables.inv, ['iron sword']);
-    assert.equal(result.variables.gold, 53);
-    assert.ok(output.some((line) => line.includes('Bag: empty')));
-    assert.ok(output.some((line) => line.includes('Legend spreads across Oakhaven of Ada')));
+    assert.equal(scenes.at(-1), 'CleanRescue');
+    assert.equal(result.variables.hull_sealed, true);
+    assert.equal(result.variables.beacon_armed, true);
+    assert.equal(result.variables.pod_fueled, true);
+    assert.ok(output.some((line) => line.includes('Textbook Splashdown')));
   });
 
-  it('runs haunted_manor.weft to escape ending', async () => {
-    const src = fs.readFileSync(new URL('../examples/haunted_manor.weft', import.meta.url), 'utf8');
+  it('runs a full scripted playthrough of rain_on_elm.weft with free-text deduction', async () => {
+    const src = fs.readFileSync(
+      new URL('../examples/en/rain_on_elm.weft', import.meta.url),
+      'utf8'
+    );
     const { ast } = parse(src);
 
-    // Library (1) -> get key (-3 HP = 7) -> Vault (2) -> escape
-    const { io, output } = createMockIO(['1', '2']);
+    // OfficeLedger (1) -> Watchman (2) -> Accusation (4) -> "Vance" -> "ANCHOR" -> IroncladCase
+    const { io, output, scenes } = createMockIO(['1', '2', '4', 'Vance', 'ANCHOR']);
     const result = await runStory(ast, io);
 
-    assert.equal(result.variables.has_key, true);
-    assert.equal(result.variables.hp, 7);
-    assert.ok(output.some((line) => line.includes('escape into the moonlit night with 7 HP')));
+    assert.equal(scenes.at(-1), 'IroncladCase');
+    assert.equal(result.variables.ledger_read, true);
+    assert.ok(output.some((line) => line.includes('Open and Shut')));
+  });
+
+  it('runs a multi-loop Spanish playthrough of bucle_del_reloj.weft to FinalVerdadero', async () => {
+    const src = fs.readFileSync(
+      new URL('../examples/es/bucle_del_reloj.weft', import.meta.url),
+      'utf8'
+    );
+    const { ast } = parse(src);
+
+    // Loop 1: VagonComedor (1) -> escuchar tarareo + telegrama (1) -> CuerdaVacia (4) -> reset to Loop 2
+    // Loop 2: VagonComedor (1) -> tararear melodia (1) -> VagonEquipaje (2) -> mostrar telegrama (1)
+    //         -> CabinaMotor (3) -> ingresar clave (1) -> "Meridiano" -> FinalVerdadero
+    const { io, output, scenes } = createMockIO([
+      '1', '1', '4',
+      '1', '1', '2', '1', '3', '1', 'Meridiano',
+    ]);
+    const result = await runStory(ast, io);
+
+    assert.equal(scenes.at(-1), 'FinalVerdadero');
+    assert.equal(result.variables.bucle, 2);
+    assert.equal(result.variables.freno_desbloqueado, true);
+    assert.ok(output.some((line) => line.includes('00:01 (Bucle Roto)')));
   });
 
   it('guards against infinite loops using maxSteps', async () => {

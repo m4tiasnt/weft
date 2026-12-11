@@ -1,0 +1,150 @@
+// Orbital Drift
+
+story OrbitalDrift {
+    scene AirlockHub {
+        set inv = [];
+        set hull_sealed = false;
+        set beacon_armed = false;
+        set pod_fueled = false;
+
+        show "KESTREL-9 RELAY — ALTITUDE 412 KM, DECAYING.";
+        show "Red emergency strips pulse along the spine corridor. A micrometeoroid punched clean through Bay C.";
+        show "The escape pod sits behind a locked bulkhead at the end of the hall—dry fuel cell, dead transponder.";
+        goto Spine;
+    }
+
+    scene Spine {
+        set carried = len(inv);
+        show "";
+        show "[Spine Corridor] Gear carried ({carried}): {inv}";
+        if hull_sealed {
+            show "Pressure gauge: STABLE. The bulkhead hums cleanly.";
+        } else {
+            show "Pressure gauge: DROPPING. Cold air whistles from Engineering.";
+        }
+
+        choice "Where do you pull yourself along the handrails?" {
+            "Engineering Bay (sparking conduits)" -> Engineering;
+            "Med-Lab & Storage Locker" -> MedLab;
+            "Comms Cupola (cracked viewport)" -> CommsCupola;
+            "Escape Pod Dock" -> PodDock;
+        }
+    }
+
+    scene Engineering {
+        show "Loose coolant beads float like mercury across the turbine housing.";
+        if not hull_sealed {
+            show "A thumb-wide puncture hisses into vacuum beside the power rack.";
+        } else {
+            show "Your epoxy patch holds firm against the dark outside.";
+        }
+
+        choice "Inspect Engineering:" {
+            "Seal the hull breach with foam patch" if inv has "foam patch" and not hull_sealed -> {
+                remove "foam patch" from inv;
+                set hull_sealed = true;
+                show "Foam expands and freezes rock-hard. The hiss dies; your ears pop.";
+                goto Engineering;
+            }
+            "Unlatch the reserve fuel cell" if not (inv has "fuel cell") and not pod_fueled -> {
+                if hull_sealed {
+                    add "fuel cell" to inv;
+                    show "With pressure stable, you torque the bolts free and clip the fuel cell to your belt.";
+                } else {
+                    show "The pressure draft yanks your wrench away—too dangerous until the breach is sealed.";
+                }
+                goto Engineering;
+            }
+            "Grab the magnetic prybar from the rack" if not (inv has "prybar") -> {
+                add "prybar" to inv;
+                show "You snatch the heavy prybar. Good leverage in zero-G.";
+                goto Engineering;
+            }
+            "Float back to the Spine" -> Spine;
+        }
+    }
+
+    scene MedLab {
+        show "Glass vials drift gently inside a netted cabinet. A red emergency locker is jammed shut.";
+
+        choice "Search the Med-Lab:" {
+            "Force the jammed locker with the prybar" if inv has "prybar" and not (inv has "foam patch") and not hull_sealed -> {
+                add "foam patch" to inv;
+                add "override chip" to inv;
+                show "The latch snaps. Inside: a hull foam patch and the Commander's override chip.";
+                goto MedLab;
+            }
+            "Pull the locker handle by hand" if not (inv has "prybar") and not (inv has "foam patch") and not hull_sealed -> {
+                show "You brace your boots and heave, but the warped steel won't budge without leverage.";
+                goto MedLab;
+            }
+            "Salvage a spare radio crystal from the diagnostic tray" if not (inv has "radio crystal") and not beacon_armed -> {
+                add "radio crystal" to inv;
+                show "You pocket the intact quartz radio crystal.";
+                goto MedLab;
+            }
+            "Return to the Spine" -> Spine;
+        }
+    }
+
+    scene CommsCupola {
+        show "Earth turns slowly below—a bright blue arc ringed by sunlit cloud.";
+        show "The distress beacon console blinks AMBER: CRYSTAL MISSING.";
+
+        choice "Work the Comms Console:" {
+            "Slot the radio crystal into the distress beacon" if inv has "radio crystal" and not beacon_armed -> {
+                remove "radio crystal" from inv;
+                set beacon_armed = true;
+                show "The console flips GREEN. A steady SOS pulse sweeps across orbital rescue frequencies.";
+                goto CommsCupola;
+            }
+            "Return to the Spine" -> Spine;
+        }
+    }
+
+    scene PodDock {
+        show "The single-seat escape pod gleams in its cradle.";
+        if pod_fueled {
+            show "Fuel cell: ONLINE.";
+        } else {
+            show "Fuel cell: EMPTY.";
+        }
+
+        choice "Prepare for launch:" {
+            "Insert the reserve fuel cell" if inv has "fuel cell" and not pod_fueled -> {
+                remove "fuel cell" from inv;
+                set pod_fueled = true;
+                show "Capacitors whine to life. Thrusters read 100%.";
+                goto PodDock;
+            }
+            "Swipe override chip and launch with rescue beacon active" if pod_fueled and inv has "override chip" and beacon_armed -> CleanRescue;
+            "Swipe override chip and launch blind (no beacon)" if pod_fueled and inv has "override chip" and not beacon_armed -> BlindReentry;
+            "Stay aboard and ride out the rescue signal" if hull_sealed and beacon_armed and not pod_fueled -> StationHold;
+            "Return to the Spine" -> Spine;
+        }
+    }
+
+    scene CleanRescue {
+        show "Explosive bolts fire. Kestrel-9 shrinks into a silver spark behind your viewport.";
+        show "Ten minutes into descent, a recovery cruiser locks onto your green transponder.";
+        show "You splash down inside the recovery zone with a clean flight log and every bone intact.";
+        show "--- Ending: Textbook Splashdown ---";
+        end;
+    }
+
+    scene BlindReentry {
+        show "The pod punches free and tips nose-first into the upper atmosphere.";
+        show "Plasma wraps the hull in orange glare. Without a beacon, rescue won't know where you land.";
+        show "Your chute pops over an empty Pacific swell—alive, floating, waiting for a passing freighter.";
+        show "--- Ending: Adrift on the Swell ---";
+        end;
+    }
+
+    scene StationHold {
+        show "With the hull patched and the SOS pulsing cleanly, you strap into the cupola harness.";
+        show "Four hours later, an orbital tug matches spin and clamps onto Kestrel-9's docking ring.";
+        show "You saved both yourself and the relay—engineering crews will talk about that patch for years.";
+        show "--- Ending: Kept the Station ---";
+        end;
+    }
+}
