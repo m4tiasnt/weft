@@ -173,6 +173,16 @@ body {
   background: var(--scrollbar-thumb-hover);
 }
 
+button,
+a,
+input,
+textarea,
+select,
+[role="button"],
+[role="tab"] {
+  touch-action: manipulation;
+}
+
 code,
 pre,
 .code-highlight,
@@ -2980,6 +2990,24 @@ details[open] > .ast-summary .ast-caret {
   .tab {
     padding: 6px 6px;
     font-size: 12px;
+  }
+}
+
+@media (pointer: coarse) {
+  :root,
+  [data-theme="light"],
+  [data-theme="dark"] {
+    --editor-line-height: 24px;
+  }
+
+  .code-highlight,
+  .code-editor,
+  .line-numbers,
+  .doc-title-input,
+  .editor-find-bar input,
+  .input-bar input,
+  .search-wrap input {
+    font-size: 16px;
   }
 }
 

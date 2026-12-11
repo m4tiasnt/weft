@@ -59,7 +59,9 @@ function getExampleVariant(key, lang = getLang()) {
   return entry[lang] || entry.en;
 }
 
-const EDITOR_LINE_HEIGHT = 22;
+function getEditorLineHeight() {
+  return parseFloat(getComputedStyle(editor).lineHeight) || 22;
+}
 
 const KEYWORDS = new Set([
   'story', 'scene', 'set', 'show', 'ask', 'choice', 'if', 'else',
@@ -560,7 +562,8 @@ function updateActiveLineUI(flash = false) {
   const { line, col } = getCursorLineCol();
   cursorPos.textContent = t('cursorPos', line, col);
 
-  const topOffset = 14 + (line - 1) * EDITOR_LINE_HEIGHT - editor.scrollTop;
+  const lineHeight = getEditorLineHeight();
+  const topOffset = 14 + (line - 1) * lineHeight - editor.scrollTop;
   activeLineHighlight.style.top = `${topOffset}px`;
 
   if (flash) {
@@ -586,6 +589,7 @@ function renderGutter() {
     }
   }
   const { line: activeLine } = getCursorLineCol();
+  const lineHeight = getEditorLineHeight();
   const html = [];
   const bandHtml = [];
   for (let i = 1; i <= count; i++) {
@@ -599,7 +603,7 @@ function renderGutter() {
       .join(' ');
     html.push(`<span class="${cls}">${i}</span>`);
     if (sev === 'error' || sev === 'warning') {
-      const top = 14 + (i - 1) * EDITOR_LINE_HEIGHT - editor.scrollTop;
+      const top = 14 + (i - 1) * lineHeight - editor.scrollTop;
       bandHtml.push(
         `<div class="diag-line-band is-${sev}" data-line="${i}" style="top:${top}px"></div>`
       );
@@ -616,9 +620,10 @@ function syncEditorScroll() {
   codeHighlight.scrollLeft = editor.scrollLeft;
   lineNumbers.scrollTop = editor.scrollTop;
   if (diagLineHighlights) {
+    const lineHeight = getEditorLineHeight();
     diagLineHighlights.querySelectorAll('.diag-line-band').forEach((band) => {
       const lineNum = Number(band.dataset.line);
-      band.style.top = `${14 + (lineNum - 1) * EDITOR_LINE_HEIGHT - editor.scrollTop}px`;
+      band.style.top = `${14 + (lineNum - 1) * lineHeight - editor.scrollTop}px`;
     });
   }
   updateActiveLineUI(false);
@@ -661,7 +666,7 @@ function jumpToLocation(line, col = 1) {
   editor.focus();
   editor.setSelectionRange(offset, offset);
 
-  const targetScroll = Math.max(0, (clampedLine - 4) * EDITOR_LINE_HEIGHT);
+  const targetScroll = Math.max(0, (clampedLine - 4) * getEditorLineHeight());
   editor.scrollTop = targetScroll;
   syncEditorScroll();
   updateActiveLineUI(true);
@@ -872,7 +877,7 @@ function scrollToFindMatch(focusEditor = false) {
   if (findIndex < 0 || findIndex >= findMatches.length) return;
   const m = findMatches[findIndex];
   const line = editor.value.slice(0, m.start).split('\n').length;
-  const targetScroll = Math.max(0, (line - 4) * EDITOR_LINE_HEIGHT);
+  const targetScroll = Math.max(0, (line - 4) * getEditorLineHeight());
   editor.scrollTop = targetScroll;
   if (focusEditor) {
     editor.focus();
