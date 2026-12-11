@@ -1,0 +1,13 @@
+// Intentionally flawed story to demonstrate `weft check` static diagnostics.
+story BrokenDemo {
+    scene Start {
+        show "Hello, {unknown_player}!";
+        goto MissingScene;
+        show "This line can never execute.";
+    }
+
+    scene SecretRoom {
+        show "Nobody can ever reach this scene.";
+        end;
+    }
+}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+docs/
+.antlr/
+.vscode/
+.agents/
+.codex/
+.gemini/
+.impeccable/
+*.jar
+.DS_Store
+Thumbs.db
+coverage/

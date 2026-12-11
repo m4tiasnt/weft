@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Weft favicon</title>
+  <g id="symbol">
+    <path fill="#171615" d="M 62 30 A 10 10 0 0 1 72 20 H 86 A 10 10 0 0 1 96 30 V 61 H 62 Z M 62 125 H 96 V 226 A 10 10 0 0 1 86 236 H 72 A 10 10 0 0 1 62 226 Z M 160 30 A 10 10 0 0 1 170 20 H 184 A 10 10 0 0 1 194 30 V 131 H 160 Z M 160 195 H 194 V 226 A 10 10 0 0 1 184 236 H 170 A 10 10 0 0 1 160 226 Z"/>
+    <path fill="#D94E28" d="M 35 76 H 135 A 10 10 0 0 1 145 86 V 146 H 221 A 17 17 0 0 1 221 180 H 121 A 10 10 0 0 1 111 170 V 110 H 35 A 17 17 0 0 1 35 76 Z"/>
+    <circle cx="222" cy="93" r="16" fill="#D94E28"/>
+  </g>
+</svg>

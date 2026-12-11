@@ -1,0 +1,35 @@
+{
+  "name": "weft-lang",
+  "version": "1.0.0",
+  "description": "A domain-specific language (DSL), static analyzer, story-graph generator, and interactive runtime for branching text adventures — powered by ANTLR4.",
+  "type": "module",
+  "main": "src/index.js",
+  "bin": {
+    "weft": "./bin/weft.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "weft": "node bin/weft.js",
+    "generate": "node -e \"import('node:child_process').then(m=>{const j=process.env.ANTLR_JAR;if(!j){console.error('Set ANTLR_JAR to the path of antlr-4.13.x-complete.jar');process.exit(1);}const r=m.spawnSync('java',['-jar',j,'-Dlanguage=JavaScript','-visitor','-no-listener','-o','src/generated','grammar/Weft.g4'],{stdio:'inherit'});process.exit(r.status??1);})\"",
+    "dev": "vite playground",
+    "build:playground": "vite build playground --outDir ../docs --emptyOutDir"
+  },
+  "keywords": [
+    "dsl",
+    "antlr4",
+    "compiler",
+    "interpreter",
+    "interactive-fiction",
+    "text-adventure",
+    "language",
+    "mermaid"
+  ],
+  "author": "Matias",
+  "license": "MIT",
+  "dependencies": {
+    "antlr4": "^4.13.2"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}

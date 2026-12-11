@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FAF8F5" />
+    <title>Weft Playground — Branching Narrative DSL</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="icon" href="./favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./site.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Public+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <svg class="brand-lockup" viewBox="0 0 660 256" width="98" height="38" role="img" aria-label="Weft">
+            <g class="brand-ink">
+              <path d="M 69 40 A 10 10 0 0 1 79 30 H 89 A 10 10 0 0 1 99 40 V 67 H 69 Z M 69 125 H 99 V 216 A 10 10 0 0 1 89 226 H 79 A 10 10 0 0 1 69 216 Z M 157 40 A 10 10 0 0 1 167 30 H 177 A 10 10 0 0 1 187 40 V 131 H 157 Z M 157 189 H 187 V 216 A 10 10 0 0 1 177 226 H 167 A 10 10 0 0 1 157 216 Z"/>
+              <path d="M 277 104.5 L 301 177.5 A 9.5 9.5 0 0 0 319 171.5 L 295 98.5 A 9.5 9.5 0 0 0 277 104.5 Z M 318.8 178 L 342.8 117.5 A 9.5 9.5 0 0 0 325.2 110.5 L 301.2 171 A 9.5 9.5 0 0 0 318.8 178 Z M 325.2 117.5 L 349.2 178 A 9.5 9.5 0 0 0 366.8 171 L 342.8 110.5 A 9.5 9.5 0 0 0 325.2 117.5 Z M 367 177.5 L 391 104.5 A 9.5 9.5 0 0 0 373 98.5 L 349 171.5 A 9.5 9.5 0 0 0 367 177.5 Z M 489 166.9 A 47 47 0 1 1 499 138 L 480 138 A 28 28 0 1 0 474.1 155.2 Z M 416 130 H 499 V 146 H 416 Z M 526 184 V 88 A 32 32 0 0 1 558 56 H 568 V 74 H 558 A 14 14 0 0 0 544 88 V 184 Z M 513 92 H 566 V 110 H 513 Z M 584 66 H 602 V 154 A 14 14 0 0 0 616 168 H 628 V 186 H 616 A 32 32 0 0 1 584 154 Z M 571 92 H 626 V 110 H 571 Z"/>
+            </g>
+            <g class="brand-vermilion">
+              <path d="M 40 81 H 133 A 10 10 0 0 1 143 91 V 145 H 216 A 15 15 0 0 1 216 175 H 123 A 10 10 0 0 1 113 165 V 111 H 40 A 15 15 0 0 1 40 81 Z"/>
+              <circle cx="216" cy="96" r="15"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="topbar-divider" aria-hidden="true"></div>
+
+        <label class="select-wrap" for="exampleSelect">
+          <span class="sr-only" data-i18n="exampleLabel">Example story</span>
+          <select id="exampleSelect" class="example-select">
+            <option value="village" data-i18n="exVillage">Village Quest</option>
+            <option value="manor" data-i18n="exManor">Haunted Manor</option>
+            <option value="broken" data-i18n="exBroken">Semantic Diagnostics</option>
+          </select>
+          <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </label>
+      </div>
+
+      <div class="topbar-right">
+        <button id="statusBadge" type="button" class="status-pill status-ok" data-tooltip="View compiler diagnostics" data-i18n-tooltip="statusTitle">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="statusText">0 errors · 0 warnings</span>
+        </button>
+
+        <button id="exportHtmlBtn" type="button" class="btn btn-secondary" data-tooltip="Export standalone playable HTML game" data-i18n-tooltip="exportHtmlTitle">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span data-i18n="exportHtml">Export HTML</span>
+        </button>
+
+        <div class="topbar-utility-group">
+          <button
+            id="langToggle"
+            type="button"
+            class="btn btn-lang"
+            aria-label="Switch language to Spanish"
+            data-tooltip="Switch to Spanish (ES)"
+            data-i18n-aria="langToggleAria"
+            data-i18n-tooltip="langToggleTitle"
+          >
+            <span id="langToggleText" data-i18n="langToggleLabel">EN</span>
+          </button>
+
+          <button id="themeToggle" type="button" class="btn btn-icon" aria-label="Switch to dark theme" data-tooltip="Toggle light / dark theme" data-i18n-tooltip="themeToggleTitle">
+            <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+
+          <a
+            id="githubLink"
+            href="https://github.com/m4tiasnt/weft"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-icon"
+            aria-label="View Weft repository on GitHub"
+            data-tooltip="View Weft on GitHub"
+            data-i18n-aria="githubAria"
+            data-i18n-tooltip="githubTitle"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+              <path d="M9 18c-4.51 2-5-2-7-2" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="workspace" class="workspace">
+      <!-- Left Pane: Source Editor + Diagnostics -->
+      <section class="pane pane-editor" aria-label="Weft Source Editor">
+        <div class="pane-header">
+          <div class="pane-header-left">
+            <span class="pane-label" data-i18n="sourceLabel">Source</span>
+            <code id="fileLabel" class="file-badge">village_quest.weft</code>
+            <button id="findCodeBtn" type="button" class="btn-inline" title="Find in source (Ctrl+F)" data-i18n="findBtn" data-i18n-title="findBtnTitle">Find</button>
+            <button id="formatCodeBtn" type="button" class="btn-inline" title="Format Weft code (Shift+Alt+F)" data-i18n="formatBtn" data-i18n-title="formatBtnTitle">Format</button>
+            <button id="resetExampleBtn" type="button" class="btn-inline hidden" title="Restore original example" data-i18n="resetBtn" data-i18n-title="resetBtnTitle">Reset</button>
+          </div>
+          <span id="statsLabel" class="telemetry-meta"></span>
+        </div>
+
+        <div id="editorFindBar" class="editor-find-bar hidden" role="search" aria-label="Find in source">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input id="editorFindInput" type="text" placeholder="Find in source…" data-i18n-placeholder="findPlaceholder" autocomplete="off" spellcheck="false" aria-label="Find text in source" />
+          <span id="editorFindCount" class="find-count"></span>
+          <button id="editorFindPrev" type="button" class="btn btn-xs" title="Previous match (Shift+Enter)" aria-label="Previous match">↑</button>
+          <button id="editorFindNext" type="button" class="btn btn-xs" title="Next match (Enter)" aria-label="Next match">↓</button>
+          <button id="editorFindClose" type="button" class="btn btn-xs" title="Close (Esc)" aria-label="Close find bar">×</button>
+        </div>
+
+        <div class="editor-shell">
+          <div id="lineNumbers" class="line-numbers" aria-hidden="true"></div>
+          <div class="editor-viewport">
+            <div id="activeLineHighlight" class="active-line-highlight" aria-hidden="true"></div>
+            <pre id="codeHighlight" class="code-highlight" aria-hidden="true"><code id="codeHighlightInner"></code></pre>
+            <textarea
+              id="codeEditor"
+              class="code-editor"
+              spellcheck="false"
+              autocomplete="off"
+              autocapitalize="off"
+              aria-label="Weft script editor"
+            ></textarea>
+          </div>
+        </div>
+
+        <div id="diagnosticsDrawer" class="diagnostics-drawer">
+          <div class="diagnostics-bar">
+            <span id="diagSummary" class="diag-summary" data-i18n="diagReady">Static analysis ready</span>
+            <span id="cursorPos" class="telemetry-meta">Ln 1, Col 1</span>
+          </div>
+          <div id="diagnosticsPanel" class="diagnostics-list" role="region" aria-label="Compiler diagnostics"></div>
+        </div>
+      </section>
+
+      <!-- Resizable Splitter -->
+      <div
+        id="paneSplitter"
+        class="pane-splitter"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize editor and output panes"
+        tabindex="0"
+        title="Drag to resize · Double-click to reset"
+        data-i18n-title="splitterTitle"
+      >
+        <span class="splitter-grip" aria-hidden="true"></span>
+      </div>
+
+      <!-- Right Pane: Output Workbench -->
+      <section class="pane pane-output" aria-label="Weft Pipeline Output">
+        <div class="tabs-bar" role="tablist" aria-label="Pipeline views">
+          <button class="tab active" data-tab="play" role="tab" aria-selected="true" aria-controls="tab-play" data-tooltip="Run and play your story interactively with live variables" data-i18n-tooltip="tabPlayTitle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="6 3 20 12 6 21 6 3" />
+            </svg>
+            <span data-i18n="tabPlay">Play</span>
+          </button>
+          <button class="tab" data-tab="graph" role="tab" aria-selected="false" aria-controls="tab-graph" data-tooltip="Visual flowchart of scenes and branching paths" data-i18n-tooltip="tabGraphTitle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3" />
+              <circle cx="6" cy="12" r="3" />
+              <circle cx="18" cy="19" r="3" />
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+            </svg>
+            <span data-i18n="tabGraph">Story Graph</span>
+            <span id="graphCountBadge" class="tab-count">0</span>
+          </button>
+          <button class="tab" data-tab="ast" role="tab" aria-selected="false" aria-controls="tab-ast" data-tooltip="Abstract Syntax Tree — structured tree parsed from your script" data-i18n-tooltip="tabAstTitle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="16 18 22 12 16 6" />
+              <polyline points="8 6 2 12 8 18" />
+            </svg>
+            <span data-i18n="tabAst">AST</span>
+          </button>
+          <button class="tab" data-tab="tokens" role="tab" aria-selected="false" aria-controls="tab-tokens" data-tooltip="Lexer output — keywords, identifiers, literals, and operators" data-i18n-tooltip="tabTokensTitle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="8" y1="6" x2="21" y2="6" />
+              <line x1="8" y1="12" x2="21" y2="12" />
+              <line x1="8" y1="18" x2="21" y2="18" />
+              <line x1="3" y1="6" x2="3.01" y2="6" />
+              <line x1="3" y1="12" x2="3.01" y2="12" />
+              <line x1="3" y1="18" x2="3.01" y2="18" />
+            </svg>
+            <span data-i18n="tabTokens">Tokens</span>
+            <span id="tokenCountBadge" class="tab-count">0</span>
+          </button>
+          <button class="tab" data-tab="docs" role="tab" aria-selected="false" aria-controls="tab-docs" data-tooltip="About Weft, compiler pipeline, language reference, and shortcuts" data-i18n-tooltip="tabDocsTitle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            </svg>
+            <span data-i18n="tabDocs">Docs</span>
+          </button>
+        </div>
+
+        <!-- Tab 1: Play -->
+        <div id="tab-play" class="tab-panel active" role="tabpanel">
+          <div class="runner-toolbar">
+            <div class="runner-actions">
+              <button id="runBtn" type="button" class="btn btn-primary" title="Run story (Ctrl+Enter)" data-i18n-title="runStoryTitle">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="5 3 19 12 5 21 5 3" />
+                </svg>
+                <span id="runBtnLabel">Run Story</span>
+              </button>
+              <button id="stopBtn" type="button" class="btn btn-secondary hidden" title="Stop current run" data-i18n-title="stopBtnTitle">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="4" y="4" width="16" height="16" rx="2" />
+                </svg>
+                <span data-i18n="stopBtn">Stop</span>
+              </button>
+            </div>
+
+            <div class="runtime-state">
+              <div class="scene-pill">
+                <span class="scene-label" data-i18n="sceneLabel">Scene</span>
+                <strong id="activeScene" class="scene-value">—</strong>
+              </div>
+              <div id="varsBar" class="vars-bar" aria-label="Live story variables">
+                <span class="muted" data-i18n="noVars">No variables</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="terminalOutput" class="story-stage" aria-live="polite"></div>
+
+          <form id="inputForm" class="input-bar" autocomplete="off">
+            <span id="promptLabel" class="prompt-label" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </span>
+            <input
+              id="userInput"
+              type="text"
+              placeholder="Run the story to interact..."
+              disabled
+            />
+            <button id="sendBtn" type="submit" class="btn btn-primary-subtle" disabled data-i18n="sendBtn">Send</button>
+          </form>
+        </div>
+
+        <!-- Tab 2: Story Graph -->
+        <div id="tab-graph" class="tab-panel" role="tabpanel">
+          <div class="sub-toolbar">
+            <div class="sub-toolbar-left">
+              <span id="graphLiveBadge" class="live-track-badge hidden">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span id="graphLiveScene">Active: —</span>
+              </span>
+              <span id="graphPinBar" class="graph-pin-bar hidden">
+                <span id="graphPinLabel" class="graph-pin-label">Pinned: —</span>
+                <button id="graphPinJumpBtn" type="button" class="btn btn-xs" data-i18n="graphPinJump">Jump to source</button>
+                <button id="graphPinClearBtn" type="button" class="btn btn-xs" aria-label="Unpin scene">×</button>
+              </span>
+              <span id="graphHint" class="muted" data-i18n="graphHint">Click any scene to inspect · Double-click for source · Drag to pan</span>
+            </div>
+            <div class="sub-toolbar-right">
+              <div class="zoom-group" role="group" aria-label="Graph layout direction">
+                <button id="graphDirBtn" type="button" class="btn btn-xs" title="Toggle vertical / horizontal layout" data-i18n-title="graphDirTitle">Vertical</button>
+              </div>
+              <div class="zoom-group" role="group" aria-label="Graph zoom controls">
+                <button id="zoomOutBtn" type="button" class="btn btn-xs" aria-label="Zoom out">−</button>
+                <span id="zoomLabel" class="zoom-label">100%</span>
+                <button id="zoomInBtn" type="button" class="btn btn-xs" aria-label="Zoom in">+</button>
+                <button id="zoomResetBtn" type="button" class="btn btn-xs" data-i18n="graphFit">Fit</button>
+              </div>
+              <button id="toggleMermaidBtn" type="button" class="btn btn-xs" data-i18n="graphMermaid">Mermaid</button>
+              <button id="copyMermaidBtn" type="button" class="btn btn-xs" data-i18n="graphCopy">Copy</button>
+            </div>
+          </div>
+          <div id="graphViewport" class="graph-viewport">
+            <div id="graphContainer" class="graph-container"></div>
+            <div id="graphTooltip" class="graph-tooltip hidden" role="tooltip"></div>
+          </div>
+          <pre id="mermaidSource" class="mermaid-source hidden"></pre>
+        </div>
+
+        <!-- Tab 3: AST Explorer -->
+        <div id="tab-ast" class="tab-panel" role="tabpanel">
+          <div class="sub-toolbar">
+            <div class="search-wrap">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input id="astSearch" type="search" placeholder="Filter AST nodes, keys, or values..." data-i18n-placeholder="astSearchPlaceholder" aria-label="Filter AST" />
+            </div>
+            <div class="sub-toolbar-right">
+              <button id="astExpandBtn" type="button" class="btn btn-xs" data-i18n="astExpandAll">Expand All</button>
+              <button id="astCollapseBtn" type="button" class="btn btn-xs" data-i18n="astCollapse">Collapse</button>
+              <button id="copyAstBtn" type="button" class="btn btn-xs" data-i18n="astCopyJson">Copy JSON</button>
+            </div>
+          </div>
+          <div class="pane-hint" data-i18n="astHint">Abstract Syntax Tree — the structured tree parsed from your .weft script. Click any line badge to jump to source.</div>
+          <div id="astTreeContainer" class="ast-tree-container"></div>
+        </div>
+
+        <!-- Tab 4: Tokens -->
+        <div id="tab-tokens" class="tab-panel" role="tabpanel">
+          <div class="sub-toolbar">
+            <div class="search-wrap">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input id="tokenSearch" type="search" placeholder="Search lexeme or token type..." data-i18n-placeholder="tokenSearchPlaceholder" aria-label="Search tokens" />
+            </div>
+            <div id="tokenFilters" class="filter-pills" role="group" aria-label="Filter tokens by category">
+              <button type="button" class="filter-pill active" data-filter="all" data-i18n="filterAll">All</button>
+              <button type="button" class="filter-pill" data-filter="keyword" data-i18n="filterKeywords">Keywords</button>
+              <button type="button" class="filter-pill" data-filter="ident" data-i18n="filterIdents">Idents</button>
+              <button type="button" class="filter-pill" data-filter="literal" data-i18n="filterLiterals">Literals</button>
+              <button type="button" class="filter-pill" data-filter="op" data-i18n="filterOperators">Operators</button>
+            </div>
+          </div>
+          <div class="pane-hint" data-i18n="tokensHint">Lexer token stream — raw keywords, identifiers, literals, and operators recognized by ANTLR4. Click any row to jump to source.</div>
+          <div class="table-wrap">
+            <table class="tokens-table">
+              <thead>
+                <tr>
+                  <th data-i18n="colLineCol">Line:Col</th>
+                  <th data-i18n="colToken">Token</th>
+                  <th data-i18n="colLexeme">Lexeme</th>
+                </tr>
+              </thead>
+              <tbody id="tokensBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 5: Documentation & Reference -->
+        <div id="tab-docs" class="tab-panel" role="tabpanel">
+          <div class="docs-scroll">
+            <article class="docs-content">
+              <header class="docs-header">
+                <div class="docs-header-row">
+                  <h2 data-i18n="docsTitle">About Weft &amp; Reference</h2>
+                  <a
+                    href="https://github.com/m4tiasnt/weft"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="docs-github-link"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+                      <path d="M9 18c-4.51 2-5-2-7-2" />
+                    </svg>
+                    <span data-i18n="docsGithubLink">View source on GitHub</span>
+                  </a>
+                </div>
+                <p data-i18n="docsIntro">Weft is a lightweight Domain-Specific Language (DSL), static analyzer, story-graph generator, and interactive runtime for branching text adventures—built with ANTLR4 and JavaScript (ESM), running 100% in your browser.</p>
+              </header>
+
+              <section class="docs-section">
+                <h3 data-i18n="docsPipelineHeading">How the Pipeline Works</h3>
+                <p class="docs-note" data-i18n="docsPipelineNote">Every edit you make in the editor runs live through all stages of the compiler. Click a stage below to inspect it:</p>
+                <div class="pipeline-flow" role="list">
+                  <button
+                    type="button"
+                    class="pipeline-step pipeline-step-btn"
+                    data-jump-focus="editor"
+                    data-tooltip="Your .weft script in the editor — defines scenes, variables, choices, and transitions."
+                    data-i18n-tooltip="pipeSourceTip"
+                  >
+                    <strong data-i18n="pipeSourceTitle">Source</strong>
+                    <span data-i18n="pipeSourceDesc">.weft script</span>
+                  </button>
+                  <span class="pipeline-arrow" aria-hidden="true">→</span>
+                  <button
+                    type="button"
+                    class="pipeline-step pipeline-step-btn"
+                    data-jump-tab="tokens"
+                    data-tooltip="The ANTLR4 lexer breaks raw text into labeled tokens (keywords, identifiers, strings, numbers, and operators). Click to inspect Tokens."
+                    data-i18n-tooltip="pipeTokensTip"
+                  >
+                    <strong data-i18n="pipeTokensTitle">Tokens</strong>
+                    <span data-i18n="pipeTokensDesc">ANTLR4 lexer</span>
+                  </button>
+                  <span class="pipeline-arrow" aria-hidden="true">→</span>
+                  <button
+                    type="button"
+                    class="pipeline-step pipeline-step-btn"
+                    data-jump-tab="ast"
+                    data-tooltip="The parser builds an Abstract Syntax Tree (AST) representing your story's structure and exact line/column locations. Click to inspect AST."
+                    data-i18n-tooltip="pipeAstTip"
+                  >
+                    <strong data-i18n="pipeAstTitle">AST</strong>
+                    <span data-i18n="pipeAstDesc">Parsed syntax tree</span>
+                  </button>
+                  <span class="pipeline-arrow" aria-hidden="true">→</span>
+                  <button
+                    type="button"
+                    class="pipeline-step pipeline-step-btn"
+                    data-jump-tab="graph"
+                    data-tooltip="Static analysis checks for errors/warnings, builds the interactive Story Graph, and feeds the loop-safe Play runtime. Click to open Story Graph."
+                    data-i18n-tooltip="pipeOutputTip"
+                  >
+                    <strong data-i18n="pipeOutputTitle">Graph &amp; Play</strong>
+                    <span data-i18n="pipeOutputDesc">Flowchart + runtime</span>
+                  </button>
+                </div>
+              </section>
+
+              <section class="docs-section">
+                <h3 data-i18n="docsSyntaxHeading">Core Syntax</h3>
+                <pre class="docs-code"><code>story MyAdventure {
+    scene Intro {
+        set gold = 10;
+        set inv = [];
+        ask hero "What is your name?";
+        show "Welcome, {hero}! You have {gold} gold.";
+        goto Crossroads;
+    }
+
+    scene Crossroads {
+        choice "Where do you go?" {
+            "Buy a lantern (5 gold)" if gold >= 5 -> {
+                set gold = gold - 5;
+                add "lantern" to inv;
+                goto Cave;
+            }
+            "Enter the dark cave" -> Cave;
+        }
+    }
+
+    scene Cave {
+        if inv has "lantern" {
+            show "Your lantern reveals a hidden chest!";
+            end;
+        } else {
+            show "Too dark to see. You head back.";
+            goto Crossroads;
+        }
+    }
+}</code></pre>
+                <div class="docs-grid">
+                  <div class="docs-item"><code>story Name { ... }</code><span data-i18n="docsItemStory">Top-level story wrapper. First scene is the entry point.</span></div>
+                  <div class="docs-item"><code>scene Name { ... }</code><span data-i18n="docsItemScene">Named story state containing statements.</span></div>
+                  <div class="docs-item"><code>set x = expr;</code><span data-i18n="docsItemSet">Assigns a number, string, boolean, or list variable.</span></div>
+                  <div class="docs-item"><code>show "Text {var}";</code><span data-i18n-html="docsItemShow">Prints narrative text with <code>{var}</code> interpolation.</span></div>
+                  <div class="docs-item"><code>ask var "Prompt";</code><span data-i18n-html="docsItemAsk">Prompts the player and stores their input in <code>var</code>.</span></div>
+                  <div class="docs-item"><code>choice "Prompt" { ... }</code><span data-i18n-html="docsItemChoice">Interactive menu with optional <code>if</code> guards and <code>-&gt; Target</code> or <code>-&gt; { ... }</code>.</span></div>
+                  <div class="docs-item"><code>if cond { ... } else { ... }</code><span data-i18n-html="docsItemIf">Conditional branching; also supports <code>if cond goto Scene;</code> and <code>else if</code>.</span></div>
+                  <div class="docs-item"><div class="docs-item-code"><code>goto Scene;</code> / <code>end;</code></div><span data-i18n="docsItemGoto">Jumps to another scene or terminates the story cleanly.</span></div>
+                </div>
+              </section>
+
+              <section class="docs-section">
+                <h3 data-i18n="docsListsHeading">Lists, Operators &amp; Built-ins</h3>
+                <div class="docs-grid">
+                  <div class="docs-item"><code>set bag = ["key"];</code><span data-i18n-html="docsItemListLit">Create list literals (empty <code>[]</code> or populated).</span></div>
+                  <div class="docs-item"><code>add x to bag;</code><span data-i18n="docsItemAdd">Appends an item to a list variable.</span></div>
+                  <div class="docs-item"><code>remove x from bag;</code><span data-i18n="docsItemRemove">Removes the first matching item from a list.</span></div>
+                  <div class="docs-item"><code>bag has "key"</code><span data-i18n="docsItemHas">Boolean membership test for lists or substrings.</span></div>
+                  <div class="docs-item"><code>+ - * / %</code><span data-i18n-html="docsItemArith">Arithmetic operators (unary <code>-</code> supported).</span></div>
+                  <div class="docs-item"><code>== != &lt; &lt;= &gt; &gt;=</code><span data-i18n="docsItemComp">Equality and numeric ordering comparisons.</span></div>
+                  <div class="docs-item"><div class="docs-item-code"><code>and</code> / <code>or</code> / <code>not</code></div><span data-i18n="docsItemLogic">Boolean logic operators with standard precedence.</span></div>
+                  <div class="docs-item"><code>random(min, max)</code><span data-i18n-html="docsItemRandom">Returns a random integer between <code>min</code> and <code>max</code> inclusive.</span></div>
+                  <div class="docs-item"><code>len(x)</code><span data-i18n="docsItemLen">Returns the length of a list or string.</span></div>
+                  <div class="docs-item"><div class="docs-item-code"><code>lower(s)</code> / <code>upper(s)</code></div><span data-i18n-html="docsItemCase">Converts string <code>s</code> to lowercase or uppercase.</span></div>
+                </div>
+              </section>
+
+              <section class="docs-section">
+                <h3 data-i18n="docsDiagHeading">Static Diagnostics</h3>
+                <table class="docs-table">
+                  <thead>
+                    <tr>
+                      <th data-i18n="docsColCode">Code</th>
+                      <th data-i18n="docsColLevel">Level</th>
+                      <th data-i18n="docsColMeaning">Meaning</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><code>E001</code></td><td><span class="docs-sev docs-sev-err" data-i18n="docsSevError">Error</span></td><td data-i18n="docsE001">Story contains no scenes</td></tr>
+                    <tr><td><code>E002</code></td><td><span class="docs-sev docs-sev-err" data-i18n="docsSevError">Error</span></td><td data-i18n="docsE002">Duplicate scene name</td></tr>
+                    <tr><td><code>E003</code></td><td><span class="docs-sev docs-sev-err" data-i18n="docsSevError">Error</span></td><td data-i18n-html="docsE003"><code>goto</code>, <code>if ... goto</code>, or <code>choice</code> targets an undefined scene</td></tr>
+                    <tr><td><code>E004</code></td><td><span class="docs-sev docs-sev-err" data-i18n="docsSevError">Error</span></td><td data-i18n="docsE004">Unknown built-in function or invalid argument count</td></tr>
+                    <tr><td><code>W001</code></td><td><span class="docs-sev docs-sev-warn" data-i18n="docsSevWarn">Warning</span></td><td data-i18n="docsW001">Scene is unreachable from the entry scene</td></tr>
+                    <tr><td><code>W002</code></td><td><span class="docs-sev docs-sev-warn" data-i18n="docsSevWarn">Warning</span></td><td data-i18n-html="docsW002">Dead code after an unconditional <code>goto</code>, <code>end</code>, or terminating <code>choice</code></td></tr>
+                    <tr><td><code>W003</code></td><td><span class="docs-sev docs-sev-warn" data-i18n="docsSevWarn">Warning</span></td><td data-i18n="docsW003">Variable is read or interpolated without ever being assigned</td></tr>
+                    <tr><td><code>W004</code></td><td><span class="docs-sev docs-sev-warn" data-i18n="docsSevWarn">Warning</span></td><td data-i18n="docsW004">Variable is assigned but never read</td></tr>
+                    <tr><td><code>W005</code></td><td><span class="docs-sev docs-sev-warn" data-i18n="docsSevWarn">Warning</span></td><td data-i18n="docsW005">Story has no reachable ending (possible infinite loop)</td></tr>
+                  </tbody>
+                </table>
+              </section>
+
+              <section class="docs-section">
+                <h3 data-i18n="docsShortcutsHeading">Playground Shortcuts &amp; Navigation</h3>
+                <div class="docs-grid">
+                  <div class="docs-item"><div><kbd>Ctrl</kbd> + <kbd>Enter</kbd></div><span data-i18n="docsKeyRun">Run or restart the active story</span></div>
+                  <div class="docs-item"><div><kbd>Shift</kbd> + <kbd>Alt</kbd> + <kbd>F</kbd></div><span data-i18n-html="docsKeyFormat">Auto-format <code>.weft</code> indentation</span></div>
+                  <div class="docs-item"><div><kbd>Tab</kbd></div><span data-i18n="docsKeyTab">Insert 4-space indentation in editor</span></div>
+                  <div class="docs-item"><strong data-i18n="docsKeyClickTitle">Click any item</strong><span data-i18n="docsKeyClickDesc">Jump to exact source line from Diagnostics, Story Graph nodes, AST locations, or Token rows</span></div>
+                </div>
+              </section>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="uiTooltip" class="ui-tooltip" role="tooltip" aria-hidden="true"></div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
