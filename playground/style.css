@@ -987,7 +987,7 @@ pre,
 .line-numbers {
   width: 44px;
   flex-shrink: 0;
-  padding: 14px 0 40px;
+  padding: 14px 0 56px;
   background: var(--surface-subtle);
   border-right: 1px solid var(--border-subtle);
   font-family: var(--mono);
@@ -1080,12 +1080,17 @@ pre,
   border: 0;
   font-family: var(--mono);
   font-size: 12.5px;
+  font-weight: 400;
   line-height: var(--editor-line-height);
   tab-size: 4;
   white-space: pre;
   overflow: auto;
+  overflow-wrap: normal;
   word-wrap: normal;
   letter-spacing: 0;
+  word-spacing: 0;
+  font-kerning: none;
+  font-synthesis: none;
 }
 
 .code-highlight {
@@ -1094,6 +1099,24 @@ pre,
   color: var(--text);
   background: transparent;
   overflow: hidden;
+  padding-bottom: 56px;
+}
+
+.code-highlight code {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  padding-right: 24px;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  font-style: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  word-spacing: inherit;
+  tab-size: inherit;
+  font-kerning: inherit;
+  font-synthesis: inherit;
 }
 
 .code-editor {

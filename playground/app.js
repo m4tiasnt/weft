@@ -2204,7 +2204,7 @@ function scheduleCompile() {
   } else {
     renderCodeHighlight();
   }
-  updateActiveLineUI(false);
+  syncEditorScroll();
   clearTimeout(debounceTimer);
   debounceTimer = setTimeout(compileSource, 150);
 }
