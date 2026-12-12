@@ -328,7 +328,25 @@ document.addEventListener('keydown', (e) => {
 // ============================================================================
 // Theme Management (Light Paper / Dark Obsidian — Vermilion Loom)
 // ============================================================================
-function applyTheme(theme) {
+const systemThemeQuery =
+  typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-color-scheme: dark)')
+    : null;
+
+function getSavedTheme() {
+  try {
+    const saved = localStorage.getItem('weft-theme');
+    return saved === 'light' || saved === 'dark' ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+function getSystemTheme() {
+  return systemThemeQuery && systemThemeQuery.matches ? 'dark' : 'light';
+}
+
+function applyTheme(theme, { persist = false } = {}) {
   document.documentElement.dataset.theme = theme;
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   if (themeMeta) {
@@ -338,17 +356,31 @@ function applyTheme(theme) {
     'aria-label',
     theme === 'dark' ? t('themeToLight') : t('themeToDark')
   );
-  try {
-    localStorage.setItem('weft-theme', theme);
-  } catch {
-    // Ignore storage errors in restricted environments
+  if (persist) {
+    try {
+      localStorage.setItem('weft-theme', theme);
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
   }
 }
 
 themeToggle.addEventListener('click', () => {
   const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  applyTheme(next);
+  applyTheme(next, { persist: true });
 });
+
+if (systemThemeQuery) {
+  const handleSystemThemeChange = (e) => {
+    if (getSavedTheme() !== null) return;
+    applyTheme(e.matches ? 'dark' : 'light', { persist: false });
+  };
+  if (typeof systemThemeQuery.addEventListener === 'function') {
+    systemThemeQuery.addEventListener('change', handleSystemThemeChange);
+  } else if (typeof systemThemeQuery.addListener === 'function') {
+    systemThemeQuery.addListener(handleSystemThemeChange);
+  }
+}
 
 // ============================================================================
 // Language Management (EN / ES)
@@ -419,16 +451,7 @@ langToggle.addEventListener('click', () => {
 initLang();
 applyStaticTranslations(document);
 applyOsShortcuts();
-(() => {
-  let initial = 'light';
-  try {
-    const saved = localStorage.getItem('weft-theme');
-    if (saved === 'light' || saved === 'dark') initial = saved;
-  } catch {
-    // Default to light
-  }
-  applyTheme(initial);
-})();
+applyTheme(getSavedTheme() ?? getSystemTheme(), { persist: false });
 
 // ============================================================================
 // Resizable Split Panes

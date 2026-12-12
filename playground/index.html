@@ -16,6 +16,24 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./style.css" />
+    <script>
+      (function () {
+        var theme = null;
+        try {
+          var saved = localStorage.getItem('weft-theme');
+          if (saved === 'light' || saved === 'dark') theme = saved;
+        } catch (e) {}
+        if (!theme) {
+          theme =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+        }
+        document.documentElement.dataset.theme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#121315' : '#FAF8F5');
+      })();
+    </script>
   </head>
   <body>
     <header class="topbar">
